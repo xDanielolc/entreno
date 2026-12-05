@@ -351,3 +351,18 @@ Hecho el mismo 15-11 con Gemini (0.91.9): orejas de los cuatro jalones y de los 
 flexiones en pino (método de Dan + lámina de dos figuras a partir de la nuestra). No salió: el brazo del jalón
 unilateral (pedir la lámina de dos figuras desde cero, con el mismo brazo en las dos, sin adjuntar el dibujo de ahora).
 Los originales sustituidos, en `imagenes-ia/antes-15-11-tarde/originales/`.
+
+## Duodécima pasada (05-12-2026): sus marcas del 26-11
+
+Hecho (ver CLAUDE.md, 0.95.3): encajes de CARs, curl femoral, giros rusos, curl predicador, jalón tras nuca y elevación
+de piernas; suelos de cobra y flexiones con lastre; trazo de goblet y remo; caras lisas en extensión torácica, fondos
+asistidos, remo, dominadas tras nuca y press de hombro a una mano; rotación torácica con la mano siempre en la nuca.
+Queda para la IA:
+- [ ] Press de banca en multipower: la máquina, igual en las dos posturas (lámina de dos figuras desde cero).
+- [ ] Subida al cajón: el cajón no se mueve y la cabeza no se rompe (la postura de arriba salió de otra imagen).
+- [ ] Face pull: el busto cambia de tamaño (la IA lo dibujó más de frente en la segunda).
+- [ ] Jalón con cuerda: la cuerda, del mismo largo que al final del movimiento, y sin saltos.
+- [ ] Dominadas con lastre: barra y manos quietas.
+- [ ] Hip thrust: los pies en el mismo sitio con el banco quieto (ahora va el original: banco quieto, pies distintos).
+- [ ] Elevación de piernas y de rodillas colgado: las manos sobre la barra, dibujadas iguales.
+- [ ] Jalón unilateral: el mismo brazo en las dos posturas.

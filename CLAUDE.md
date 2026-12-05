@@ -2154,3 +2154,25 @@ por hábito), y que **pregunta** antes de subir (decisiones suyas del 26-11-2026
   (`DIAS_LUEGO_AVISO`, `diasSeguidosLuego`), tarjeta «¿Lo pasamos más tarde?» encima de la del día: «Sí, más tarde» lo
   pone el último de los hábitos (`pasarMasTarde`) y «Déjalo así» no vuelve a preguntar hasta otra racha
   (`habito.masTardeAvisado`).
+
+## Ronda 0.95.3 (05-12-2026): sus marcas del 26-11 en la página de dibujos
+
+Sesión aparte, con la regla de siempre (solo mover o escalar la postura entera; lo demás, a la IA). Copia de lo de
+antes: `imagenes-ia/antes-05-12/` (dibujos y originales sustituidos), fuera de Git.
+- Encajados con `fijar_zona.py fijar` (y `--escala`): CARs de cadera, curl femoral tumbado, giros rusos, curl
+  predicador en polea, jalón tras nuca y elevación de piernas colgado.
+- Líneas del suelo iguales en las dos posturas de la cobra y de las flexiones con lastre (se alarga la corta y se le
+  da el mismo grosor: solo se añade línea, no se pega nada de la otra postura). Trazo adelgazado en la sentadilla
+  goblet por debajo de la cabeza (Dan: «líneas demasiado anchas bajo la cabeza») y en el remo de cardio, que además
+  pierde `grosor` en peticiones.json.
+- Con Gemini: cabezas lisas sin orejas en extensión torácica sobre rodillo, fondos asistidos (encajados por la
+  máquina), remo de cardio (también los pies enteros), dominadas tras nuca (barra fijada) y press de hombro a una mano
+  (las dos caras iguales). Rotación torácica en cuadrupedia nueva con la mano SIEMPRE en la nuca: Gemini no quitaba
+  la oreja de la figura izquierda ni separaba las figuras; se separaron moviendo la derecha entera, se le dio a Gemini
+  solo la izquierda (así sí quitó la oreja) y la animación se montó con las dos, alineadas por rodillas y pies.
+- Vuelven al dibujo anterior, porque Dan lo prefería: elevaciones frontales. Pájaro a una mano y hip thrust,
+  reprocesados desde su original sin retoques (el hip thrust con el banco quieto; los pies, distintos: Gemini).
+- No salen moviendo la postura (la IA dibujó distinto la máquina, el cajón o el busto): press de banca en
+  multipower, subida al cajón, face pull, jalón con cuerda (la cuerda cambia de largo), dominadas con lastre y los pies
+  del hip thrust. Siguen en `imagenes-ia/cola.md`. ChatGPT no tiene la sesión abierta en el Chrome de Dan.
+- Almacén `entreno-imagenes-63`.

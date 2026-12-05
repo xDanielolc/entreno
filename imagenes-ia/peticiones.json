@@ -1143,8 +1143,7 @@
   "inicio": "rodillas dobladas cerca del pecho, brazos estirados hacia delante agarrando el asa",
   "final": "piernas estiradas, tronco algo inclinado hacia atrás y el asa junto al abdomen",
   "ancla": "encajar",
-  "usar": "ia",
-  "grosor": 3
+  "usar": "ia"
  },
  {
   "slug": "natacion",
