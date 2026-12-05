@@ -7,11 +7,13 @@ import {
   BLOQUES, DIAS_SEMANA, ENLACES, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
+  apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde,
   textoDias, tieneFases, toca, valorDe,
 } from '../habitos.js';
 import { aviso, confirmar, fechaLarga, h, nuevoId } from '../ui.js';
 
-// «Luego» y «deshacer» viven en el dispositivo, no en los datos: si cierras la app, lo aparcado vuelve a su sitio.
+// Lo aparcado con «Luego» y «deshacer» viven en el dispositivo: si cierras la app, lo aparcado vuelve a su sitio.
+// Desde la 0.95.2 cada «Luego» deja además su marca en los datos (`apuntarLuego`), para avisar si se repite.
 const CLAVE_LUEGO = 'entreno-habitos-luego';
 function leerLuego(fecha) {
   try {
@@ -32,8 +34,10 @@ export function vistaHabitos(contenedor) {
   const d = estado.datos();
   const hoy = diaDeHabitos();
   const paraSubir = habitosActivos(d).find((x) => listoParaSubir(d, x, hoy));
+  const paraMasTarde = habitosActivos(d).find((x) => sugerirMasTarde(d, x, hoy));
   contenedor.append(
     paraSubir ? tarjetaSubir(d, paraSubir, hoy) : '',
+    !paraSubir && paraMasTarde ? tarjetaMasTarde(d, paraMasTarde, hoy) : '',
     habitosActivos(d).length ? tarjetaDelDia(d, hoy) : tarjetaPrimeraVez(),
     habitosActivos(d).length ? cuadrante(d, hoy) : '',
     editor(d, hoy));
@@ -56,6 +60,23 @@ function tarjetaSubir(d, x, hoy) {
       h('button', { type: 'button', class: 'boton grande secundario', onclick: () => estado.cambiar((y) => {
         const z = y.habitos.find((w) => w.id === x.id); if (z) z.faseNoHasta = hoy;
       }) }, 'Todavía no')));
+}
+
+// Varios días seguidos dejándolo para luego: ¿lo pasamos más tarde en el día? No lo mueve solo.
+function tarjetaMasTarde(d, x, hoy) {
+  const n = diasSeguidosLuego(d, x, hoy);
+  return h('section', { class: 'tarjeta habitos-tarjeta habitos-subir centrado' },
+    h('p', { class: 'habitos-progreso' }, `${x.nombre} · ${n} días seguidos para luego`),
+    h('h2', {}, '¿Lo pasamos más tarde?'),
+    h('p', { class: 'habitos-minimo' }, 'Saldría el último de los hábitos del día.'),
+    h('div', { class: 'habitos-botones' },
+      h('button', { type: 'button', class: 'boton grande habitos-si', onclick: () => {
+        estado.cambiar((y) => pasarMasTarde(y, x.id, hoy));
+        aviso(`«${x.nombre}» sale ahora el último.`);
+      } }, 'Sí, más tarde'),
+      h('button', { type: 'button', class: 'boton grande secundario', onclick: () => estado.cambiar((y) => {
+        const z = y.habitos.find((w) => w.id === x.id); if (z) z.masTardeAvisado = hoy;
+      }) }, 'Déjalo así')));
 }
 
 function textoFase(d, x, hoy) {
@@ -90,7 +111,7 @@ function tarjetaDelDia(d, hoy) {
   };
   const luego = () => {
     guardarLuego(hoy, aplazar(leerLuego(hoy), actual.id, hechas));
-    estado.emitir('vista');
+    estado.cambiar((x) => apuntarLuego(x, hoy, actual.id));
   };
   const enlace = ENLACES[actual.enlace];
   const botonLuego = h('button', { type: 'button', class: 'boton secundario habitos-luego', onclick: luego }, 'Luego');

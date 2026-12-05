@@ -2148,3 +2148,9 @@ por hábito), y que **pregunta** antes de subir (decisiones suyas del 26-11-2026
   botones para corregir la fase a mano. La lista pegada admite un quinto campo con las fases separadas por « / ».
 
 - 0.95.1 (28-11-2026): enlace «melatonina» en los hábitos (`ENLACES.melatonina`): la tarjeta «Sin melatonina (anoche)» guarda en `diario.melatonina` ('si' la tomó / 'no'), como el alcohol, para comparar el sueño con y sin ella (Dan empieza a dejarla el 27-11 por la noche). Campo opcional del diario, sin cambio de esquema. `estadoDe` cuenta como hecho la primera opción de cualquier enlace con opciones.
+- 0.95.2 (05-12-2026, desde la conversación del entreno: la de hábitos no estaba abierta): esquema v44. Cada «Luego»
+  deja marca en los datos (`apuntarLuego` en habitos.js → `registroHabitos[].luego[id]`, veces de ese día; no cuenta
+  como sí ni no; lo aparcado sigue en localStorage). Con 3 días seguidos de los que tocaba con «Luego»
+  (`DIAS_LUEGO_AVISO`, `diasSeguidosLuego`), tarjeta «¿Lo pasamos más tarde?» encima de la del día: «Sí, más tarde» lo
+  pone el último de los hábitos (`pasarMasTarde`) y «Déjalo así» no vuelve a preguntar hasta otra racha
+  (`habito.masTardeAvisado`).

@@ -5,7 +5,7 @@
 // y se añade una función a MIGRACIONES que convierta de la versión anterior
 // a la nueva. Nunca se modifica una migración ya publicada.
 
-export const VERSION_ACTUAL = 43;
+export const VERSION_ACTUAL = 44;
 
 export const TIPOS_CARGA = {
   peso:         { etiqueta: 'Peso',            unidad: 'kg', descripcion: 'Kilos de barra, mancuernas o máquina' },
@@ -807,6 +807,13 @@ const MIGRACIONES = {
   // Sin él, sí (encendida). No hay nada que convertir.
   42: (datos) => {
     datos.version = 43;
+    return datos;
+  },
+  // v44: `registroHabitos[].luego` (opcional, { [idHabito]: veces }): cuántas veces dejaste cada hábito para luego ese
+  // día; y `habito.masTardeAvisado` (opcional, 'AAAA-MM-DD'): el último día que la app propuso pasarlo más tarde.
+  // No hay nada que convertir.
+  43: (datos) => {
+    datos.version = 44;
     return datos;
   },
 };

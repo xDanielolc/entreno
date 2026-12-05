@@ -115,6 +115,51 @@ export function siguienteTarjeta(lista, aplazados, respondidas) {
   return vivos.length ? lista.find((x) => x.id === vivos[0].id) : null;
 }
 
+// «Luego» deja marca en los datos (Dan, 05-12-2026): `registroHabitos[].luego[id]` = cuántas veces lo dejaste para
+// luego ese día. No cambia el sí o el no del día ni el porcentaje: sirve para ver qué hábito se va retrasando.
+export function apuntarLuego(datos, fecha, idHabito) {
+  datos.registroHabitos ??= [];
+  let dia = datos.registroHabitos.find((x) => x.fecha === fecha);
+  if (!dia) {
+    dia = { id: `rh_${fecha}`, fecha, r: {} };
+    datos.registroHabitos.push(dia);
+  }
+  dia.luego ??= {};
+  dia.luego[idHabito] = (dia.luego[idHabito] ?? 0) + 1;
+}
+
+export const vecesLuego = (datos, fecha, idHabito) =>
+  (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.luego?.[idHabito] ?? 0;
+
+// Días seguidos (de los que tocaba) que lo has dejado para luego, hasta hoy. Hoy cuenta si ya lo has aplazado; si
+// no, se cuenta hasta ayer. Solo cuentan los días después del último aviso (`masTardeAvisado`).
+export const DIAS_LUEGO_AVISO = 3;
+export function diasSeguidosLuego(datos, habito, hoy) {
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const f = sumarDias(hoy, -k);
+    if (habito.masTardeAvisado && f <= habito.masTardeAvisado) break;
+    if (habito.desde && f < habito.desde) break;
+    if (!toca(habito, f)) continue;
+    if (vecesLuego(datos, f, habito.id) > 0) n += 1;
+    else if (k === 0) continue;
+    else break;
+  }
+  return n;
+}
+
+export const sugerirMasTarde = (datos, habito, hoy) => diasSeguidosLuego(datos, habito, hoy) >= DIAS_LUEGO_AVISO;
+
+// Pasarlo más tarde: al final de los hábitos del día.
+export function pasarMasTarde(datos, idHabito, hoy) {
+  const lista = habitosActivos(datos);
+  const x = lista.find((z) => z.id === idHabito);
+  if (!x) return;
+  lista.filter((z) => z.id !== idHabito).forEach((z, k) => { z.orden = k; });
+  x.orden = lista.length - 1;
+  x.masTardeAvisado = hoy;
+}
+
 export function aplazar(aplazados, id, respondidas) {
   return [...aplazados.filter((a) => a.id !== id), { id, marca: respondidas }];
 }
