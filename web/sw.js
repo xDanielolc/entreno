@@ -7,7 +7,7 @@
 // Solo se ocupa del CÓDIGO de la app. Los datos del usuario nunca pasan por
 // aquí: viven en el dispositivo (IndexedDB) y en su Google Drive.
 
-const VERSION = '0.95.3';
+const VERSION = '0.96.0';
 const CACHE = `entreno-${VERSION}`;
 // Las imágenes van en un almacén aparte que NO se borra al actualizar la app:
 // así se ven sin conexión aunque haya salido una versión nueva.
@@ -48,6 +48,9 @@ const ARCHIVOS = [
   './js/diario.js',
   './js/habitos.js',
   './js/vistas/habitos.js',
+  './js/plan-sueno.js',
+  './js/vistas/plan-sueno.js',
+  './js/vistas/bajon.js',
   './js/audios.js',
   './js/avisos-push.js',
   './js/vistas/audios.js',
@@ -202,9 +205,18 @@ self.addEventListener('push', (evento) => {
     let tipo = apuntados ? null : 'pvt';
     if (apuntados) {
       // El más cercano a ahora: un descanso vale si acabó hace menos de 3 minutos; un test, hasta media hora después.
-      const vale = (a) => (a.tipo === 'descanso' ? ahora - a.cuando < 3 * 60_000 : ahora - a.cuando < 31 * 60_000) && a.cuando - ahora < 15_000;
+      const vale = (a) => (a.tipo === 'descanso' || a.tipo === 'bajon' ? ahora - a.cuando < 3 * 60_000 : ahora - a.cuando < 31 * 60_000) && a.cuando - ahora < 15_000;
       const toca = apuntados.filter(vale).sort((a, b) => Math.abs(a.cuando - ahora) - Math.abs(b.cuando - ahora))[0];
-      tipo = toca ? (toca.tipo === 'descanso' ? 'descanso' : 'pvt') : null;
+      tipo = toca ? (['descanso', 'bajon'].includes(toca.tipo) ? toca.tipo : 'pvt') : null;
+    }
+    // El final del bajón de la tarde (vistas/bajon.js): despertar suave, sin insistir.
+    if (tipo === 'bajon') {
+      await self.registration.showNotification('Fin del bajón', {
+        body: 'Abre los ojos, estírate y levántate despacio.', tag: 'bajon', renotify: true,
+        icon: './iconos/icono-v2-192.png', badge: './iconos/icono-v2-192.png', vibrate: [500, 250, 500],
+        data: { url: `${self.registration.scope}#/diario` },
+      });
+      return;
     }
     if (tipo === 'descanso') {
       // Con la app a la vista ya suena y vibra ella: la notificación solo cambia de texto, en silencio.

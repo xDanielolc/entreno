@@ -2580,3 +2580,12 @@ details.como-llegas:not([open]) > summary { font-weight: 500; font-size: .92rem;
 /* Fases de los hábitos (0.95.0). */
 .habitos-subir { border-color: var(--acento); }
 .habitos-col-nombre .habitos-fase { color: var(--acento); font-weight: 700; }
+
+/* Tu plan del sueño (vistas/plan-sueno.js) */
+.plan-sueno-tareas { list-style: none; padding: 0; margin: 4px 0 12px; }
+.plan-sueno-tareas li { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.plan-sueno-tareas li:last-child { border-bottom: 0; }
+.plan-sueno-tareas li strong { font-variant-numeric: tabular-nums; }
+.plan-sueno-tareas li.prueba strong { color: var(--acento); }
+.plan-sueno-senal p { margin: 6px 0; }
+.plan-sueno-senal .barra-progreso { margin: 6px 0; }

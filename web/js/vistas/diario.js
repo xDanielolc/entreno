@@ -25,6 +25,8 @@ import { tarjetaCribado } from './cribado.js';
 import { abrirHistoricoPVT, modosConTests } from './historico-pvt.js';
 import { anadir, aviso, ayuda, fechaCorta, h, hoyISO, leerNumero } from '../ui.js';
 import { tiraInferior } from './tira.js';
+import { tarjetaPlanSueno } from './plan-sueno.js';
+import { tarjetaBajon } from './bajon.js';
 
 // Cuatro apartados con la tira de abajo, como en Cuerpo e Historial: la
 // pantalla entera se había hecho demasiado larga (Dan, 18-11-2026). Los audios
@@ -157,6 +159,8 @@ export function vistaDiario(contenedor, { apartado } = {}) {
         h('small', { class: 'nota' }, (d.diario ?? []).filter((x) => calcularSueno(x)).length >= 2
           ? 'Por defecto 8,5. Es la línea discontinua de la gráfica del sueño.' : 'Por defecto 8,5.'))));
   } else anadir(contenedor,
+    // El plan, siempre arriba y en el mismo sitio (27-11-2026: «que la app me lo enseñe en un sitio fijo»).
+    tarjetaPlanSueno(d),
     // Sin título: la pestaña de abajo ya lo dice (Dan, 27-10-2026).
     h('section', { class: 'tarjeta diario-peso' },
       h('div', { class: 'cabecera-tarjeta' }, h('h2', { class: 'crece' }, tituloDia)),
@@ -225,7 +229,8 @@ export function vistaDiario(contenedor, { apartado } = {}) {
         if (fecha === hoy && ofrecerPvtTrasDiario({ alCerrar: () => estado.emitir('vista') })) return;
         aviso(entradaDe(estado.datos(), fecha) ? `Guardado: ${fecha === hoy ? 'hoy' : fechaCorta(fecha)}.` : 'No hay nada que guardar todavía.');
         document.querySelector('.tabla-diario')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } }, 'Guardar el día')));
+      } }, 'Guardar el día')),
+    tarjetaBajon(d));
 
   contenedor.append(tiraSueno(actual));
 

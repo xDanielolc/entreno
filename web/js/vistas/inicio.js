@@ -16,7 +16,9 @@ import { renovarAlTocar } from '../sincronizacion.js';
 import { voyHoy } from './voy-hoy.js';
 import { preguntaAvisos } from './descanso.js';
 import { pedirPesoCorporal } from '../peso.js';
-import { tarjetaHoraAcostarse, tarjetaPvtPendiente } from './diario.js';
+import { tarjetaPvtPendiente } from './diario.js';
+import { tarjetaPlanSueno } from './plan-sueno.js';
+import { tarjetaBajon } from './bajon.js';
 import { tarjetaRecordsHoy } from './records.js';
 import { tarjetaRetos } from './cifras.js';
 
@@ -285,7 +287,11 @@ export function vistaInicio(contenedor) {
     activos.length > 0 && tarjetaRecordsHoy(d),
     activos.length > 0 && tarjetaRetos(d),
 
-    tarjetaHoraAcostarse(d),
+    // Antes iba aquí «Hora de acostarse» (adelantar 15 min por semana, pantallas fuera 2 h antes y cenar antes de las
+    // 21:00). Desde la 0.96.0 la sustituye el plan del sueño: la hora de acostarse sigue al sueño y la que se ancla es la
+    // de levantarse, y Dan quitó la cena temprana y cambió las pantallas por leer en papel (revisión de hábitos, 26-11).
+    tarjetaPlanSueno(d, { compacta: true }),
+    tarjetaBajon(d, { soloPorLaTarde: true }),
     tarjetaPvtPendiente(d));
 }
 
