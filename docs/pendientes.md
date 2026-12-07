@@ -32,8 +32,21 @@ archivo que se cita; lo ya hecho se ha marcado con [x].
       de discos (Hevy la tiene); Ajustes «más intuitivo» (pidió repensarlo, sin detalle); la serie descendente sigue
       siendo la pantalla más cargada del entreno; el «% 1RM» de una casilla no se refresca hasta repintar; el texto
       del paso de la recámara en la guía de bienvenida dice «viene puesta 1» y ya no viene puesta.
-- [ ] **El aviso del fin del descanso con la pantalla apagada** (0.91.3): va por el servidor de avisos, al segundo.
-      Probado con servidor y service worker simulados; **falta que Dan lo vea llegar en un entreno real**.
+- [x] **El aviso del fin del descanso con la pantalla apagada** (0.91.3): va por el servidor de avisos, al segundo.
+      Dan lo vio llegar el 26-11-2026 con las notificaciones de la app en importancia alta (0.94.8).
+- [ ] **Cuando la app se compile como app de Android de verdad** (decisión de Dan, 07-12-2026): fuera «Pantalla
+      encendida mientras entrenas» (`web/js/pantalla.js`, `perfil.pantallaEncendida`, Ajustes → Descansos; 0.94.9).
+      Es un apaño de la web: con la app cerrada, el sonido y la vibración del aviso los decide el canal de
+      notificaciones de Chrome (en silencio solo vibra, y la vibración depende de Chrome), así que se mantiene la
+      pantalla encendida para que avise la propia app. Una app compilada tiene su propio canal de notificaciones y
+      puede vibrar (y sonar como alarma) **con la pantalla apagada y el móvil en silencio**: eso es lo que tiene que
+      hacer, sin pantalla encendida.
+- [x] **Aviso de Google Cloud sobre agentes de IA y MCP** (revisado el 07-12-2026): no afecta a la app. Solo llama a
+      la API REST de Drive v3 (`web/js/drive.js`, permiso `drive.file`) desde el navegador de cada usuario, y no es un
+      agente de IA: lo de usar MCP desde el 01-02-2027 es para clientes marcados «Use this client for an AI-powered
+      agent», y ese no hay que marcarlo nunca. El nivel estándar gratuito no tiene tope diario de peticiones REST,
+      solo por minuto (1 000 000 unidades por proyecto y 325 000 por usuario; leer 5, cambiar 50, descargar 200): una
+      sincronización gasta unas 55-255 unidades. Los 5000 al día son solo para MCP. No hay que hacer nada.
 - [ ] **El aviso del test de atención** (no le llegaba: era un temporizador de la página). Servidor de avisos hecho
       en la 0.89.0 y **creado en Cloudflare el 11-11-2026** (Worker `entreno-avisos`, con su almacén `AVISOS`, la
       variable `ORIGENES` y el cron de cada minuto; responde bien desde fuera). **Falta la prueba real en el móvil
