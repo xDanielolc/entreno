@@ -8,6 +8,7 @@
 //   meta.fileId           id del archivo en Drive (si ya existe)
 //   meta.revisionRemota   revisión que tenía Drive la última vez que coincidimos
 //   meta.pendiente        hay cambios locales que aún no están en Drive
+//   meta.cabeza           id de la versión de Drive que vimos o subimos la última vez (headRevisionId)
 
 const NOMBRE_BD = 'app-entrenamiento';
 const ALMACEN = 'usuarios';

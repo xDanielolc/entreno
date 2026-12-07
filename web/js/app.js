@@ -28,6 +28,7 @@ import { vistaGuiaEstilo } from './vistas/guia-estilo.js';
 import { aplicarTema } from './vistas/cuestionario.js';
 import { mostrarPresentacion, repetirAlVolver } from './presentacion.js';
 import { lluviaAlCambiar } from './lluvia-matrix.js';
+import { tomarElRelevo } from './pestana-unica.js';
 import './pantalla.js';
 
 // La última pantalla se recuerda: si el móvil cierra la app en mitad de un
@@ -199,6 +200,8 @@ lluviaAlCambiar();
 async function arrancar() {
   registrarServiceWorker();
   cargarCreditos().then(() => estado.emitir('vista'));
+  // Si la app ya está abierta en otra pestaña, esa guarda lo suyo y se duerme antes de leer aquí los datos.
+  await tomarElRelevo().catch((e) => console.warn('Sin control de pestañas', e));
   const ultimo = local.ultimoUsuario();
   if (ultimo) {
     try {

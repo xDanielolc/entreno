@@ -3,7 +3,7 @@
 // Reglas (docs/esquema-datos.md, sección 10):
 //   - Siempre se trabaja sobre la copia local; Drive es la copia de seguridad
 //     compartida entre dispositivos.
-//   - Si Drive tiene una revisión más nueva que la última conocida, se descarga.
+//   - Si Drive tiene otra versión (headRevisionId) que la que vimos, o una revisión más nueva, se descarga.
 //   - Si además había cambios locales sin subir, antes de sustituirlos se
 //     guarda una copia de ellos en Drive. Nunca se pierde nada en silencio.
 //   - Antes de migrar un archivo de una versión antigua, se guarda una copia.
@@ -54,7 +54,7 @@ export function desconectar() {
 }
 
 async function ejecutar(interactivo) {
-  if (!estado.usuario()) return;
+  if (!estado.usuario() || estado.dormida()) return;
   if (estado.esSinCuenta()) return fijar('sin-cuenta');
   if (!navigator.onLine) return fijar('sin-internet');
 
@@ -118,13 +118,13 @@ async function sincronizarArchivo() {
       const subir = await preguntarArchivoDesaparecido();
       if (!subir) {
         estado.vaciarDatos();
-        estado.actualizarMeta({ fileId: null, revisionRemota: null });
+        estado.actualizarMeta({ fileId: null, revisionRemota: null, cabeza: null });
       }
     }
     const d = estado.datos();
     const copia = structuredClone(d);
     const creado = await drive.crear(CONFIG.nombreArchivoDatos, copia, propiedades(copia));
-    estado.actualizarMeta({ fileId: creado.id, revisionRemota: copia.revision, base: copia,
+    estado.actualizarMeta({ fileId: creado.id, revisionRemota: copia.revision, base: copia, cabeza: creado.headRevisionId ?? null,
       pendiente: estado.datos().revision !== copia.revision });
     return false;
   }
@@ -138,9 +138,14 @@ async function sincronizarArchivo() {
   import('./fotos.js').then((m) => m.subirPendientes()).catch(() => {});
   const revisionRemota = Number(remoto.appProperties?.revision ?? -1);
   const conocida = meta.fileId === fileId ? meta.revisionRemota : null;
+  // La versión de Drive que vio este dispositivo la última vez (su id). Si es otra, alguien ha subido algo, aunque su
+  // número de revisión no sea mayor: dos dispositivos pueden subir el mismo número y, antes, el segundo ya no bajaba
+  // lo del primero (así se perdió un hábito borrado y la hora de levantarse, del 26-11 al 06-12-2026).
+  const cabezaRemota = remoto.headRevisionId ?? null;
+  const cambioFuera = Boolean(cabezaRemota && meta.cabeza && meta.fileId === fileId && cabezaRemota !== meta.cabeza);
   let conflicto = false;
 
-  if (conocida == null || revisionRemota > conocida) {
+  if (conocida == null || revisionRemota > conocida || cambioFuera) {
     let descargado = validar(await drive.descargar(fileId));
     let migrado = false;
     if (necesitaMigrar(descargado)) {
@@ -157,7 +162,7 @@ async function sincronizarArchivo() {
       // Cambios aquí y en Drive a la vez: se juntan. Antes ganaba siempre
       // Drive y lo de aquí solo quedaba en una copia aparte.
       const { datos: juntos, choques } = fusionar(meta.base ?? null, local, descargado);
-      estado.reemplazarDatos(juntos, { fileId, revisionRemota, pendiente: true, base: structuredClone(descargado) });
+      estado.reemplazarDatos(juntos, { fileId, revisionRemota, pendiente: true, base: structuredClone(descargado), cabeza: cabezaRemota });
       if (choques.length) {
         // Lo que había cambiado en los dos sitios se queda como aquí; la
         // versión de Drive se guarda aparte, por si acaso.
@@ -165,18 +170,51 @@ async function sincronizarArchivo() {
         conflicto = true;
       }
     } else {
-      estado.reemplazarDatos(descargado, { fileId, revisionRemota, pendiente: migrado, base: structuredClone(descargado) });
+      estado.reemplazarDatos(descargado, { fileId, revisionRemota, pendiente: migrado, base: structuredClone(descargado), cabeza: cabezaRemota });
     }
   }
 
-  if (estado.meta().pendiente) {
+  // Subir. Entre mirar Drive y subir pasan unos segundos: si otro dispositivo sube justo entonces, lo suyo quedaría
+  // debajo de lo nuestro sin que nadie lo viera. Después de subir se mira la versión de antes de la nuestra; si no es
+  // la que vimos, se baja, se junta con lo nuestro y se vuelve a subir.
+  let vista = cabezaRemota;
+  for (let vuelta = 0; vuelta < 3 && estado.meta().pendiente; vuelta++) {
+    const baseAntes = estado.meta().base ?? null;
     const copia = structuredClone(estado.datos());
-    await drive.actualizar(fileId, copia, propiedades(copia));
-    estado.actualizarMeta({ fileId, revisionRemota: copia.revision, base: copia,
+    const subido = await drive.actualizar(fileId, copia, propiedades(copia));
+    const nuestra = subido.headRevisionId ?? null;
+    estado.actualizarMeta({ fileId, revisionRemota: copia.revision, base: copia, cabeza: nuestra,
       pendiente: estado.datos().revision !== copia.revision });
+    const colada = await versionColada(fileId, vista, nuestra);
+    if (!colada) break;
+    let ajena = validar(await drive.descargarRevision(fileId, colada));
+    if (necesitaMigrar(ajena)) ajena = migrar(ajena);
+    const { datos: juntos, choques } = fusionar(baseAntes, estado.datos(), ajena);
+    estado.reemplazarDatos(juntos, { pendiente: true, base: structuredClone(ajena) });
+    if (choques.length) {
+      await drive.crear(`entrenamiento-conflicto-${marcaTiempo()}.json`, ajena, { copia: 'conflicto' });
+      conflicto = true;
+    }
+    vista = nuestra;
   }
   await subirCopiasLegibles();
   return conflicto;
+}
+
+// La versión que otro dispositivo subió entre la que vimos (`vista`) y la nuestra, o null si no hubo ninguna. Si Drive
+// ya no guarda la que vimos, no se puede saber y no se toca nada.
+async function versionColada(fileId, vista, nuestra) {
+  if (!vista || !nuestra || vista === nuestra) return null;
+  try {
+    const ids = await drive.revisiones(fileId);
+    const i = ids.lastIndexOf(nuestra);
+    const j = ids.lastIndexOf(vista);
+    if (i <= 0 || j < 0 || j >= i - 1) return null;
+    return ids[i - 1];
+  } catch (e) {
+    console.warn('No se han podido mirar las versiones de Drive', e);
+    return null;
+  }
 }
 
 // Las dos hojas legibles se rehacen como mucho cada media hora, y solo si

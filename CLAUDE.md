@@ -2178,3 +2178,25 @@ antes: `imagenes-ia/antes-05-12/` (dibujos y originales sustituidos), fuera de G
 - Almacén `entreno-imagenes-63`.
 
 - 0.96.1 (07-12-2026, conversación de hábitos): las tarjetas de Hábitos apuntan la hora a la que contestas (`registroHabitos[].t`, 'AAAA-MM-DDTHH:MM:SS' local; `apuntarHora`, `quitarHora`, `horaDe`, `ordenDelDia` en habitos.js). Las correcciones del cuadrante no la apuntan. «Día completo» enseña el orden de hoy con las horas y cada casilla lleva la hora en su etiqueta. Campo opcional, sin cambio de esquema.
+
+## 0.96.2 (07-12-2026): la sincronización perdía cambios
+
+La conversación del sueño avisó de que dos cambios del 26-11 (hábito «Ducha caliente…» borrado y
+`perfil.levantarseObjetivo` a 10:00, subidos a las 17:03 con «Todo guardado en Google Drive») no estaban en ninguna
+versión de Drive desde el 27-11. La causa: la app solo bajaba lo de Drive si su `revision` era **mayor** que la última
+conocida, y dos dispositivos o pestañas que suben casi a la vez desde la misma versión suben el **mismo** número; el
+segundo pisa al primero y nadie lo nota nunca. Reproducido con un Drive de mentira en Chrome sin ventana: con el código
+de antes la ducha se perdía igual.
+- `meta.cabeza` = `headRevisionId` de la versión de Drive que se vio o subió la última vez; si Drive tiene otra, se
+  baja, aunque su número no sea mayor (`cambioFuera` en sincronizacion.js). `drive.js` pide `headRevisionId` y tiene
+  `revisiones()` y `descargarRevision()`.
+- Tras subir, `versionColada()` mira la versión anterior a la nuestra: si no es la que vimos, la baja, la junta con
+  `fusionar(baseAntes, …)` y vuelve a subir (hasta tres vueltas).
+- Una sola pestaña activa (`web/js/pestana-unica.js`, Web Locks + BroadcastChannel): la última que se abre se queda con
+  la llave; las demás guardan lo que tuvieran a medias, dejan de guardar y sincronizar (`estado.dormir`, `dormida`) y
+  enseñan «La app está abierta en otra pestaña · Usar aquí». Si la de antes está congelada y no contesta en 1,5 s, se
+  le quita la llave y al despertar no guarda nada. Importa porque varias conversaciones de Claude abren pestañas de la
+  app en el Chrome de Dan.
+- `fusion.js` sin base («Juntar» una copia aparte): un null o hueco ya no pisa un dato.
+- El historial de versiones de Drive se puede leer desde una pestaña de la app (token de `localStorage.tokenGoogle`,
+  `files/<id>/revisions`); Drive junta las viejas en una por medio día y las de antes de ~10 días no deja bajarlas.

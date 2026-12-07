@@ -14,6 +14,20 @@ export const USUARIO_SIN_CUENTA = 'sin-cuenta';
 let registro = null;            // { usuario, datos, meta }
 const oyentes = new Set();
 let temporizadorGuardado = null;
+let ultimoGuardado = null;      // la escritura en el dispositivo que va en curso
+let dormidaYa = false;          // hay otra pestaña de la app activa (pestana-unica.js): esta ya no guarda nada
+
+export const dormida = () => dormidaYa;
+export const guardando = () => ultimoGuardado;
+
+// Deja esta pestaña sin guardar ni cambiar nada. Con guardar, antes escribe lo que tuviera a medias (los 300 ms de
+// espera tras un cambio); sin él (le han quitado la llave estando congelada) no escribe nada: lo suyo puede ser viejo.
+export function dormir({ guardar = true } = {}) {
+  if (guardar && temporizadorGuardado) guardarYa();
+  clearTimeout(temporizadorGuardado);
+  temporizadorGuardado = null;
+  dormidaYa = true;
+}
 
 export const usuario = () => registro?.usuario ?? null;
 export const datos = () => registro?.datos ?? null;
@@ -63,6 +77,7 @@ export function cerrarUsuario() {
 // para no quitar el foco del campo en el que se está escribiendo.
 export function cambiar(fn, { tecleo = false } = {}) {
   if (!registro) throw new Error('No hay ningún usuario abierto');
+  if (dormidaYa) return;
   fn(registro.datos);
   registro.datos.revision += 1;
   registro.datos.actualizado = new Date().toISOString();
@@ -84,7 +99,7 @@ export function reemplazarDatos(nuevos, nuevaMeta) {
 // Borra todos los datos del usuario abierto y deja un archivo nuevo (con su
 // nombre y correo). El archivo de Drive se sobrescribe en la siguiente subida.
 export function vaciarDatos() {
-  if (!registro) return;
+  if (!registro || dormidaYa) return;
   const { nombre, correo, tema } = registro.datos.perfil;
   const revision = registro.datos.revision;
   registro.datos = archivoNuevo({ nombre, correo });
@@ -110,7 +125,10 @@ function programarGuardado() {
 
 export function guardarYa() {
   clearTimeout(temporizadorGuardado);
-  if (registro) local.guardarUsuario(registro).catch((e) => console.error('No se pudo guardar en el dispositivo', e));
+  temporizadorGuardado = null;
+  if (registro && !dormidaYa) {
+    ultimoGuardado = local.guardarUsuario(registro).catch((e) => console.error('No se pudo guardar en el dispositivo', e));
+  }
 }
 
 // Si la app se va al fondo (otra app, pantalla apagada) justo después de un

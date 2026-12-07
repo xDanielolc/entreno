@@ -517,21 +517,22 @@ El paso 3 no es opcional. Es la red de seguridad.
 
 ## 10. Sincronización entre el móvil y Drive
 
-Regla sencilla, pensada para el uso real (un solo usuario, un dispositivo a
-la vez, a veces sin cobertura):
+Desde la 0.96.2 (antes había un fallo por el que se perdían cambios, ver CLAUDE.md):
 
 1. Al abrir la app se lee la copia local: **instantánea**, funciona sin datos.
-2. En segundo plano se pregunta a Drive por su `revision`.
-3. Si la de Drive es mayor, se descarga y se avisa: *«datos actualizados desde
-   otro dispositivo»*.
+   Solo una pestaña de la app trabaja a la vez (`pestana-unica.js`): la última
+   que se abre; las demás guardan y se duermen.
+2. En segundo plano se pregunta a Drive por su versión (`headRevisionId`, que
+   cambia con cada subida de cualquiera) y su `revision`.
+3. Si la versión no es la que este dispositivo vio la última vez
+   (`meta.cabeza`), o la `revision` es mayor, se descarga. Con cambios propios
+   sin subir, se juntan a tres bandas contra `meta.base` (`fusion.js`).
 4. Al guardar sube la `revision` y se envía a Drive. Si falla (sin cobertura),
    queda en cola y se reintenta al recuperar conexión. **La copia local nunca
    se pierde.**
-5. Si al subir se detecta que Drive tiene una revisión más nueva que la que
-   teníamos, **no se sobrescribe**: se avisa y se ofrece elegir. Este caso
-   solo puede darse si entrenas desde dos dispositivos sin sincronizar entre
-   medias.
-
+5. Después de subir se mira la versión anterior a la nuestra: si no es la que
+   vimos, otro dispositivo subió justo entre medias; se baja esa, se junta y
+   se vuelve a subir.
 
 - **0.28.** `perfil.cuentaDropSet` ('ozaki' | 'x-1'): cuántas series vale
   un drop set o rest-pause al contar el volumen por músculo.

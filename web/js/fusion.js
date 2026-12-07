@@ -68,8 +68,10 @@ function elegir(base, local, remoto, hayBase, clave, choques) {
     return fusionarObjeto(hayBase ? (esObjeto(base) ? base : {}) : null, local, remoto, clave, choques);
   }
   if (!hayBase) {
-    if (local === undefined) return remoto;
-    if (remoto === undefined) return local;
+    // Sin base, un hueco (null o sin poner) no pisa un dato: al juntar una copia vieja, su «hora de levantarse: null»
+    // borraba la de ahora.
+    if (local == null) return remoto === undefined ? local : remoto;
+    if (remoto == null) return local;
     choques.push(clave);
     return local;
   }

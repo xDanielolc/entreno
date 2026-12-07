@@ -2589,3 +2589,18 @@ details.como-llegas:not([open]) > summary { font-weight: 500; font-size: .92rem;
 .plan-sueno-tareas li.prueba strong { color: var(--acento); }
 .plan-sueno-senal p { margin: 6px 0; }
 .plan-sueno-senal .barra-progreso { margin: 6px 0; }
+
+/* Otra pestaña de la app se ha quedado con los datos (pestana-unica.js): esta se duerme. */
+.pestana-dormida {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: var(--fondo);
+  text-align: center;
+}
+.pestana-dormida .tarjeta { max-width: 22rem; }

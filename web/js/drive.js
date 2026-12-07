@@ -52,7 +52,7 @@ export async function usuarioActual() {
 
 async function buscar(consulta) {
   const q = encodeURIComponent(`${consulta} and trashed = false`);
-  const campos = encodeURIComponent('files(id,name,appProperties,modifiedTime)');
+  const campos = encodeURIComponent('files(id,name,appProperties,modifiedTime,headRevisionId)');
   const r = await peticion(`${API}/files?q=${q}&fields=${campos}&orderBy=modifiedTime desc&spaces=drive`);
   return (await r.json()).files;
 }
@@ -103,12 +103,32 @@ export async function buscarArchivo(nombre) {
 }
 
 export async function metadatos(id) {
-  const r = await peticion(`${API}/files/${id}?fields=id,name,appProperties,modifiedTime,trashed`);
+  const r = await peticion(`${API}/files/${id}?fields=id,name,appProperties,modifiedTime,trashed,headRevisionId`);
   return r.json();
 }
 
 export async function descargar(id) {
   const r = await peticion(`${API}/files/${id}?alt=media`);
+  return r.json();
+}
+
+// Las versiones guardadas de un archivo (sus id), de la más vieja a la más nueva. Con ellas la sincronización ve si otro
+// dispositivo ha subido algo justo entre que miró Drive y subió lo suyo.
+export async function revisiones(id) {
+  const ids = [];
+  let pagina = null;
+  do {
+    const r = await peticion(`${API}/files/${id}/revisions?pageSize=200&fields=nextPageToken,revisions(id)`
+      + (pagina ? `&pageToken=${encodeURIComponent(pagina)}` : ''));
+    const json = await r.json();
+    ids.push(...(json.revisions || []).map((x) => x.id));
+    pagina = json.nextPageToken;
+  } while (pagina);
+  return ids;
+}
+
+export async function descargarRevision(id, revision) {
+  const r = await peticion(`${API}/files/${id}/revisions/${revision}?alt=media`);
   return r.json();
 }
 
@@ -142,7 +162,7 @@ export async function crear(nombre, contenido, propiedades = {}, mime = 'applica
   const padre = await carpetaDeLaApp();
   const { cuerpo, tipo } = cuerpoMultiparte(
     { name: nombre, mimeType: mime, parents: [padre], appProperties: propiedades }, contenido, mime);
-  const r = await peticion(`${API_SUBIDA}/files?uploadType=multipart&fields=id,appProperties`, {
+  const r = await peticion(`${API_SUBIDA}/files?uploadType=multipart&fields=id,appProperties,headRevisionId`, {
     method: 'POST', headers: { 'Content-Type': tipo }, body: cuerpo,
   });
   return r.json();
@@ -150,7 +170,7 @@ export async function crear(nombre, contenido, propiedades = {}, mime = 'applica
 
 export async function actualizar(id, contenido, propiedades = {}, mime = 'application/json') {
   const { cuerpo, tipo } = cuerpoMultiparte({ appProperties: propiedades }, contenido, mime);
-  const r = await peticion(`${API_SUBIDA}/files/${id}?uploadType=multipart&fields=id,appProperties`, {
+  const r = await peticion(`${API_SUBIDA}/files/${id}?uploadType=multipart&fields=id,appProperties,headRevisionId`, {
     method: 'PATCH', headers: { 'Content-Type': tipo }, body: cuerpo,
   });
   return r.json();
