@@ -83,14 +83,44 @@ export function respuestasDe(datos, fecha) {
 export function responder(datos, fecha, idHabito, valor) {
   const enlace = enlaceDe((datos.habitos ?? []).find((x) => x.id === idHabito));
   if (enlace) { apuntarEnDiario(datos, fecha, enlace.campo, valor ?? null); return; }
+  const dia = diaDeRegistro(datos, fecha);
+  if (valor) dia.r[idHabito] = valor;
+  else delete dia.r[idHabito];
+}
+
+function diaDeRegistro(datos, fecha) {
   datos.registroHabitos ??= [];
   let dia = datos.registroHabitos.find((x) => x.fecha === fecha);
   if (!dia) {
     dia = { id: `rh_${fecha}`, fecha, r: {} };
     datos.registroHabitos.push(dia);
   }
-  if (valor) dia.r[idHabito] = valor;
-  else delete dia.r[idHabito];
+  return dia;
+}
+
+// Hora a la que contestas cada tarjeta (0.96.1, petición de Dan): `registroHabitos[].t = { [idHabito]: 'AAAA-MM-DDTHH:MM:SS' }`,
+// en hora local. Va con fecha porque el día de los hábitos acaba a las 5:00 y lo de la 1 de la madrugada es del día
+// anterior. El orden en que los haces sale de ordenar estas horas. Solo lo apuntan las tarjetas, no las correcciones
+// del cuadrante (esas no dicen cuándo lo hiciste). Los enlazados al diario también lo guardan aquí.
+export function apuntarHora(datos, fecha, idHabito, cuando = new Date()) {
+  const dia = diaDeRegistro(datos, fecha);
+  dia.t ??= {};
+  dia.t[idHabito] = new Date(cuando.getTime() - cuando.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
+
+export function quitarHora(datos, fecha, idHabito) {
+  const dia = (datos.registroHabitos ?? []).find((x) => x.fecha === fecha);
+  if (dia?.t) delete dia.t[idHabito];
+}
+
+export function horaDe(datos, fecha, idHabito) {
+  return (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.t?.[idHabito] ?? null;
+}
+
+// [{ id, hora }] de un día, en el orden en que los contestaste.
+export function ordenDelDia(datos, fecha) {
+  const t = (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.t ?? {};
+  return Object.entries(t).map(([id, hora]) => ({ id, hora })).sort((a, b) => a.hora.localeCompare(b.hora));
 }
 
 export function delDia(datos, fecha) {

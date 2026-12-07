@@ -4,7 +4,7 @@
 // Al final, la lista de hábitos para editarla o pegar una entera.
 import * as estado from '../estado.js';
 import {
-  BLOQUES, DIAS_SEMANA, ENLACES, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
+  BLOQUES, DIAS_SEMANA, ENLACES, apuntarHora, horaDe, ordenDelDia, quitarHora, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
   apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde,
@@ -100,6 +100,8 @@ function tarjetaDelDia(d, hoy) {
       h('p', { class: 'habitos-progreso' }, fechaLarga(hoy)),
       h('h2', {}, total ? 'Día completo' : 'Hoy no toca ningún hábito'),
       contables.length ? h('p', { class: 'habitos-resumen-dia' }, `${si} de ${contables.length} hechos`) : '',
+      ordenDelDia(d, hoy).length ? h('p', { class: 'suave habitos-orden' }, 'Orden de hoy: ' + ordenDelDia(d, hoy)
+        .map(({ id, hora }) => `${d.habitos.find((y) => y.id === id)?.nombre ?? '?'} ${hora.slice(11, 16)}`).join(' · ')) : '',
       botonDeshacer());
   }
 
@@ -107,7 +109,7 @@ function tarjetaDelDia(d, hoy) {
   const contestar = (valor) => {
     guardarLuego(hoy, leerLuego(hoy).filter((a) => a.id !== actual.id));
     deshacer.push({ fecha: hoy, id: actual.id });
-    estado.cambiar((x) => responder(x, hoy, actual.id, valor));
+    estado.cambiar((x) => { responder(x, hoy, actual.id, valor); apuntarHora(x, hoy, actual.id); });
   };
   const luego = () => {
     guardarLuego(hoy, aplazar(leerLuego(hoy), actual.id, hechas));
@@ -144,7 +146,7 @@ function botonDeshacer() {
     const { fecha, id } = deshacer.pop();
     // Lo deshecho vuelve a salir el primero.
     guardarLuego(fecha, [{ id, marca: -1 }, ...leerLuego(fecha).filter((a) => a.id !== id)]);
-    estado.cambiar((x) => responder(x, fecha, id, null));
+    estado.cambiar((x) => { responder(x, fecha, id, null); quitarHora(x, fecha, id); });
   } }, 'Deshacer la última');
 }
 
@@ -242,6 +244,8 @@ function celda(d, x, f, hoy) {
   }
   const v = estadoDe(d, x, f);
   let texto = v === 'si' ? 'sí' : v === 'no' ? 'no' : 'sin apuntar';
+  const hora = horaDe(d, f, x.id);
+  if (hora && v) texto += ` a las ${hora.slice(11, 16)}`;
   if (enlace && valor) texto = Object.fromEntries(enlace.opciones)[valor] ?? texto;
   return h('td', { class: v ?? 'vacio' },
     h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${texto}`, onclick: tocar }));

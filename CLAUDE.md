@@ -2176,3 +2176,5 @@ antes: `imagenes-ia/antes-05-12/` (dibujos y originales sustituidos), fuera de G
   multipower, subida al cajón, face pull, jalón con cuerda (la cuerda cambia de largo), dominadas con lastre y los pies
   del hip thrust. Siguen en `imagenes-ia/cola.md`. ChatGPT no tiene la sesión abierta en el Chrome de Dan.
 - Almacén `entreno-imagenes-63`.
+
+- 0.96.1 (07-12-2026, conversación de hábitos): las tarjetas de Hábitos apuntan la hora a la que contestas (`registroHabitos[].t`, 'AAAA-MM-DDTHH:MM:SS' local; `apuntarHora`, `quitarHora`, `horaDe`, `ordenDelDia` en habitos.js). Las correcciones del cuadrante no la apuntan. «Día completo» enseña el orden de hoy con las horas y cada casilla lleva la hora en su etiqueta. Campo opcional, sin cambio de esquema.
