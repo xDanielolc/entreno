@@ -49,7 +49,7 @@ const deTexto = (texto) => ({ texto, dias: analizarRutina(texto).dias.map((d) =>
 export const PLANTILLAS = [
   {
     id: 'fuerza-dos-dias',
-    version: 1,
+    version: 2,
     nombre: 'Cuerpo completo, dos días: fuerza',
     autor: 'Dan (su rutina de 12-2026)',
     resumen: 'Dos días de cuerpo entero, A y B alternos, solo con barra, mancuernas y tu peso (y el curl femoral sentado). '
@@ -68,8 +68,8 @@ export const PLANTILLAS = [
       + 'prácticas sin estudio propio: el reparto de A y B, las series de bajada, el 90 % de la máxima y el 80 % de las bajadas, las '
       + 'aproximaciones, los 2 min y las miorrepeticiones como alternativa a la descendente.',
     comoSeHace: 'Alterna A y B con al menos 48 h entre sesiones y sin pasar de 4-5 días sin entrenar; si una semana vas tres veces, '
-      + 'sigues alternando (A-B-A y la siguiente B-A-B). Calentamiento, en este orden: 10 min de carrera suave, 4 min de movilidad de pie '
-      + 'y las aproximaciones de cada básico pesado justo antes de él, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el remo '
+      + 'sigues alternando (A-B-A y la siguiente B-A-B). Primero el torso y después la pierna. Calentamiento: 10 min de carrera suave, 2 min de movilidad de torso al empezar y '
+      + '2 de pierna justo antes de la parte de pierna, y las aproximaciones de cada básico pesado justo antes de él, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el remo '
       + 'del día A, solo 70 % × 2; en el sumo, la primera con los discos grandes más ligeros). Nunca estires un músculo 60 s o más '
       + 'seguidos antes de un básico pesado. Serie máxima: 1-2 repeticiones a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un '
       + '5-10 % y haz otra sola (la app te lo propone). Series de bajada al 80 % de tu 1RM con 2 en recámara: las repeticiones, las que '
@@ -80,29 +80,29 @@ export const PLANTILLAS = [
       + '3 o hasta que una salga de menos de 3). Sin descendentes en sentadilla, sumo ni remo, que cargan la espalda baja. Descansos con '
       + 'el reloj de la app: 2 min en todo lo pesado y cuando suena, empiezas; 60-90 s en los accesorios y 45-60 s en los racimos. Si un '
       + 'día te sobra tiempo, los opcionales del final, por orden. Con mancuernas, los kilos son por mancuerna y las repeticiones, por brazo.',
-    ...deTexto(`Día A: Sentadilla, banca y remo pesados · 75 min
+    ...deTexto(`Día A: Banca, remo y sentadilla pesados · 75 min
 Carrera: calentamiento 10 min (suave, a ritmo de poder hablar y en llano)
 Movilidad dinámica de torso: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; palo, barra vacía o toalla por encima de la cabeza, 10; giros de tronco con el palo en los hombros, 10 por lado)
-Movilidad dinámica de pierna: calentamiento 2 min (de pie y sin pausas: balanceos de pierna adelante y atrás, 10 por pierna; laterales, 10 por pierna; sentadilla profunda sin peso con 2 s abajo, 8; bisagra de cadera sin peso, 8)
-Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
-Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (como la sentadilla; en la segunda bajada, sin descanso, quita un 20-25 % y sigue hasta 1 en recámara, nunca al fallo sin ayudante)
-Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (ya llegas caliente: una sola aproximación; como la sentadilla, sin serie descendente porque carga la espalda baja)
+Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajadas al 80 % con 2 en recámara; en la segunda bajada, sin descanso, quita un 20-25 % y sigue hasta 1 en recámara, nunca al fallo sin ayudante)
+Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (ya llegas caliente de la banca: una sola aproximación; como la banca, sin serie descendente porque carga la espalda baja)
 Dominadas: 4 × 1-2 (en racimo: 45-60 s entre series, sin llegar al fallo; cuando salgan 3 seguidas, 3 × 3)
+Movilidad dinámica de pierna: calentamiento 2 min (de pie y sin pausas: balanceos de pierna adelante y atrás, 10 por pierna; laterales, 10 por pierna; sentadilla profunda sin peso con 2 s abajo, 8; bisagra de cadera sin peso, 8)
+Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (la pierna llega fría: dos aproximaciones, seguidas; 2 min antes de la máxima; máxima a un 90 %, 1-2 que acaben a 1-2 del fallo, y si sobran 3 o más, otra sola con un 5-10 % más; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
 Curl femoral sentado: 1 × 8-12 con 2 en recámara, serie descendente en la última (al final, descendente hasta 0-1 en recámara o miorrepeticiones; en su ficha, «de un solo sitio»; 60-90 s)
 Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional)
 Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional)
 Rueda abdominal: 2 × 8-12 con 2 en recámara (opcional)
 
-Día B: Sumo y militar pesados · 75 min
+Día B: Militar y sumo pesados · 75 min
 Carrera: calentamiento 10 min (como el día A)
 Movilidad dinámica de torso: calentamiento 2 min (como el día A)
-Movilidad dinámica de pierna: calentamiento 2 min (como el día A y además sentadilla sumo sin peso con 2 s abajo, 8)
-Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
-Press militar: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (como el sumo; la descendente, hasta 1 en recámara)
+Press militar: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajada al 80 % con 2 en recámara y la descendente hasta 1; 2 min)
 Press de banca: Bilbo + 1 × 6-8 con 2 en recámara, serie descendente en la última (la Bilbo hace de aproximación: de 23-25 a 15 repeticiones con 2 en recámara, superando la anterior; la normal, con los kilos de la última vez de este día; la descendente hasta 1; 2 min)
 Remo con barra: Bilbo + 1 × 6-8 con 2 en recámara (como la banca, sin serie descendente; 2 min)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día A y además sentadilla sumo sin peso con 2 s abajo, 8)
+Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
 Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional)
 Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional)
 Rueda abdominal: 2 × 8-12 con 2 en recámara (opcional)`),

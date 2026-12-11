@@ -2222,3 +2222,8 @@ versión 12, sin tocar.
 - Los descansos por tipo de serie ya eran los del borrador (2 min lo pesado, 1:15 accesorios, 50 s racimos).
 
 - 0.98.0 (11-12-2026, conversación de hábitos): (1) plan y premio en la tarjeta (`habito.plan`, `habito.premio`, editables en la ficha); (2) tras un «No» en los hábitos normales, tarjeta con frase compasiva (`FRASES_NO`, sin repetir las 6 últimas, en localStorage) y «¿Qué ha pasado?» con cuatro motivos (`MOTIVOS`, `registroHabitos[].m`, `apuntarMotivo`, `motivoDe`, `motivosEntre`); deshacer borra también el motivo; (3) «Cómo vas»: % de los últimos 7, 15 y 30 días sin hoy, por hábito, construcción y todos, con los motivos del no de 30 días y su arreglo (`resumenPeriodos`); (4) tarjeta de bajar: en construcción, 14 días por debajo del 30 % con al menos 6 posibles propone bajar una fase o, en la más baja, pausar (`listoParaBajar`, `bajarNoHasta` = hoy + 7 con «Todavía no»). Todo campos opcionales, sin cambio de esquema.
+- 0.98.1 (11-12-2026): «Cuerpo completo, dos días: fuerza» versión 2, a petición de Dan («primero torso y luego
+  pierna»): día A = banca, remo, dominadas, movilidad de pierna, sentadilla (con sus dos aproximaciones: la pierna llega
+  fría) y curl femoral; día B = militar, banca y remo Bilbo, curl martillo, tríceps, movilidad de pierna y sumo. Los
+  opcionales, al final. Comprobado que «Actualizar mi rutina» no suelta ninguna serie con historial (`compartirPlanes`
+  también actúa al actualizar).
