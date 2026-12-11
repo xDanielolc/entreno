@@ -2200,3 +2200,5 @@ de antes la ducha se perdía igual.
 - `fusion.js` sin base («Juntar» una copia aparte): un null o hueco ya no pisa un dato.
 - El historial de versiones de Drive se puede leer desde una pestaña de la app (token de `localStorage.tokenGoogle`,
   `files/<id>/revisions`); Drive junta las viejas en una por medio día y las de antes de ~10 días no deja bajarlas.
+
+- 0.97.0 (11-12-2026, conversación de hábitos): hábitos en pausa. Campo opcional `pausas: [{ desde, hasta? }]` (sin cambio de esquema); `toca()` devuelve false en esos días, así que ni sale la tarjeta ni cuenta en el porcentaje, y lo anterior sigue contando. `pausar`, `reanudar` (cierra la pausa con `hasta` = hoy y reinicia `faseDesde`), `enPausa`, `pausadoHoy` en habitos.js; botón Pausar/Reanudar en cada ficha y la fila del cuadrante atenuada con «en pausa».

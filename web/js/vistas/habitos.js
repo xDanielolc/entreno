@@ -7,7 +7,7 @@ import {
   BLOQUES, DIAS_SEMANA, ENLACES, apuntarHora, horaDe, ordenDelDia, quitarHora, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
-  apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde,
+  apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde, pausadoHoy, pausar, reanudar,
   textoDias, tieneFases, toca, valorDe,
 } from '../habitos.js';
 import { aviso, confirmar, fechaLarga, h, nuevoId } from '../ui.js';
@@ -190,8 +190,9 @@ function cuadrante(d, hoy) {
       const media = mediaEstrellas(d, x, primero, ultimo, hoy);
       pie = media ? `${String(Math.round(media * 10) / 10).replace('.', ',')}★` : '—';
     }
-    return h('tr', {}, h('th', { class: 'habitos-col-nombre' }, x.nombre,
-      tieneFases(x) ? h('small', { class: 'habitos-fase' }, ` F${faseActual(x) + 1}`) : ''),
+    return h('tr', { class: pausadoHoy(x, hoy) ? 'habitos-pausado' : '' }, h('th', { class: 'habitos-col-nombre' }, x.nombre,
+      tieneFases(x) ? h('small', { class: 'habitos-fase' }, ` F${faseActual(x) + 1}`) : '',
+      pausadoHoy(x, hoy) ? h('small', { class: 'habitos-fase' }, ' · en pausa') : ''),
       ...dias.map((f) => celda(d, x, f, hoy)),
       h('td', { class: 'habitos-pct' }, pie));
   });
@@ -292,7 +293,7 @@ function editor(d, hoy) {
   const cambiar = (id, fn, opciones) => estado.cambiar((y) => { const z = (y.habitos ?? []).find((w) => w.id === id); if (z) fn(z); }, opciones);
 
   const fichas = lista.map((x, i) => h('details', { class: 'explicacion habitos-ficha' },
-    h('summary', {}, x.nombre, h('small', { class: 'suave' }, ` · ${textoDias(x.dias)}`)),
+    h('summary', {}, x.nombre, h('small', { class: 'suave' }, ` · ${pausadoHoy(x, hoy) ? 'en pausa' : textoDias(x.dias)}`)),
     x.enlace ? h('p', { class: 'nota' }, 'Va con el diario del sueño: se guarda en el día en que te levantas.') : '',
     h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Nombre'),
       h('input', { type: 'text', value: x.nombre, oninput: (e) => cambiar(x.id, (z) => { z.nombre = e.target.value; }, { tecleo: true }),
@@ -315,6 +316,10 @@ function editor(d, hoy) {
     h('div', { class: 'fila-botones' },
       h('button', { type: 'button', class: 'boton secundario', disabled: i === 0, onclick: () => mover(x.id, -1) }, 'Subir'),
       h('button', { type: 'button', class: 'boton secundario', disabled: i === lista.length - 1, onclick: () => mover(x.id, 1) }, 'Bajar'),
+      pausadoHoy(x, hoy)
+        ? h('button', { type: 'button', class: 'boton secundario', onclick: () => cambiar(x.id, (z) => reanudar(z, hoy)) }, 'Reanudar')
+        : h('button', { type: 'button', class: 'boton secundario', title: 'Deja de salir y de contar; lo apuntado se guarda',
+          onclick: () => cambiar(x.id, (z) => pausar(z, hoy)) }, 'Pausar'),
       h('button', { type: 'button', class: 'boton peligro', onclick: async () => {
         if (await confirmar(`¿Quitar «${x.nombre}»? Lo que ya apuntaste se guarda.`, { si: 'Quitar', peligro: true })) {
           cambiar(x.id, (z) => { z.borrado = true; });

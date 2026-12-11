@@ -42,6 +42,7 @@ export function habitosActivos(datos) {
 
 export function toca(habito, fecha) {
   if (habito.desde && fecha < habito.desde) return false;
+  if (enPausa(habito, fecha)) return false;
   return (habito.dias?.length ? habito.dias : TODOS_LOS_DIAS).includes(diaSemana(fecha));
 }
 
@@ -121,6 +122,25 @@ export function horaDe(datos, fecha, idHabito) {
 export function ordenDelDia(datos, fecha) {
   const t = (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.t ?? {};
   return Object.entries(t).map(([id, hora]) => ({ id, hora })).sort((a, b) => a.hora.localeCompare(b.hora));
+}
+
+// En pausa (0.97.0, 11-12-2026): Dan deja como mucho 4 hábitos en construcción y aparca el resto sin borrarlo.
+// `pausas: [{ desde, hasta? }]` (opcional, sin cambio de esquema): esos días no toca, así que ni sale la tarjeta ni
+// cuenta en el porcentaje; lo de antes de la pausa sigue contando. `hasta` es el día en que vuelve (ya toca).
+export function enPausa(habito, fecha) {
+  return (habito.pausas ?? []).some((p) => fecha >= p.desde && (!p.hasta || fecha < p.hasta));
+}
+export const pausadoHoy = (habito, hoy) => (habito.pausas ?? []).some((p) => !p.hasta || hoy < p.hasta) && enPausa(habito, hoy);
+export function pausar(habito, desde) {
+  if (pausadoHoy(habito, desde)) return;
+  habito.pausas = [...(habito.pausas ?? []), { desde }];
+}
+export function reanudar(habito, hoy) {
+  const abierta = (habito.pausas ?? []).find((p) => !p.hasta || hoy < p.hasta);
+  if (!abierta) return;
+  if (abierta.desde >= hoy) habito.pausas = habito.pausas.filter((p) => p !== abierta);
+  else abierta.hasta = hoy;
+  if (tieneFases(habito)) habito.faseDesde = hoy;
 }
 
 export function delDia(datos, fecha) {
