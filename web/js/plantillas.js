@@ -48,6 +48,54 @@ const deTexto = (texto) => ({ texto, dias: analizarRutina(texto).dias.map((d) =>
 
 export const PLANTILLAS = [
   {
+    id: 'fuerza-minima-cuatro-dias',
+    version: 1,
+    nombre: 'Fuerza mínima, 4 días',
+    autor: 'Dan (su rutina de 12-2026)',
+    resumen: 'Cuatro días cortos en rotación (unos 30-35 min), solo con barra: dos básicos por día y, en cada uno, una serie máxima '
+      + 'de 1-2 y una serie de bajada al 80 % con 2 en recámara. Sentadilla, banca y remo, dos veces por semana; sumo y militar, una. '
+      + 'Sin accesorios, Bilbo ni descendentes: lo mínimo que sigue dando fuerza.',
+    porQue: 'En entrenados, una sola serie pesada por ejercicio, 2-3 veces por semana, siguió subiendo el 1RM (Androulakis-Korakakis '
+      + '2020); pocas series pesadas dieron una mejora de fuerza parecida a la de bastantes más (Ralston 2017), y la fuerza se mantuvo '
+      + 'con una serie a la semana si la carga seguía siendo alta (Spiering 2021). La serie máxima de 1-2 repeticiones es la que mejor '
+      + 'mide el 1RM (Mayhew 2008) y practicarlo más a menudo ayuda a la fuerza (Mattocks 2017); añadirle una serie de bajada al 80 % '
+      + 'pudo dar más fuerza (Androulakis-Korakakis 2021). Por encima de 12 repeticiones la recámara se calcula peor (Halperin 2022). '
+      + 'Calentar mejora el rendimiento (Fradkin 2010) y dos aproximaciones bastan (Abad 2011). Lo que se pierde: el músculo crece más '
+      + 'con más series (Schoenfeld 2017; Pelland 2024). Decisiones prácticas sin estudio propio: el reparto en cuatro días, el 90 % de '
+      + 'la máxima, el 80 % de la bajada, el 70 % de la aproximación y los 2 min de descanso.',
+    comoSeHace: 'Los días van en orden, no en fechas: si una semana vas tres veces, la siguiente empiezas por el que tocaba. Puedes ir '
+      + 'días seguidos (la sentadilla y la banca nunca caen en dos días consecutivos), pero no pases más de 4 días sin entrenar. '
+      + 'Calentamiento: 10 min de carrera suave y 2 min de movilidad de pie, sin pausas. Aproximaciones justo antes de cada básico, '
+      + 'seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el remo, solo 70 % × 2; en el sumo, la primera con los discos '
+      + 'grandes más ligeros). Nunca estires un músculo 60 s o más seguidos antes de un básico. Serie máxima: 1-2 repeticiones a 1-2 '
+      + 'del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola (la app te lo propone). Serie de bajada al 80 % '
+      + 'de tu 1RM con 2 en recámara: las repeticiones, las que salgan, sin pasar del tope (3-5; en el sumo, 2-4). Descansos de 2 min: '
+      + 'cuando suena, empiezas. Si un básico se estanca 3 semanas seguidas, se le devuelve una segunda serie de bajada, solo a ese.',
+    ...deTexto(`Día 1: Sentadilla y banca · 35 min
+Carrera: calentamiento 10 min (suave, a ritmo de poder hablar y en llano)
+Movilidad dinámica de pierna: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; sentadilla profunda sin peso con 2 s abajo, 8; bisagra de cadera sin peso, 8)
+Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajada al 80 % con 2 en recámara)
+Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
+
+Día 2: Sumo y remo · 35 min
+Carrera: calentamiento 10 min (como el día 1)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día 1, con sentadilla sumo sin peso en lugar de la normal)
+Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajada al 80 % con 2 en recámara)
+Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (ya llegas caliente: una sola aproximación; lo demás, como el sumo)
+
+Día 3: Sentadilla y banca · 35 min
+Carrera: calentamiento 10 min (como el día 1)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
+Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 1)
+Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 1)
+
+Día 4: Militar y remo · 30 min
+Carrera: calentamiento 10 min (como el día 1)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
+Press militar: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajada al 80 % con 2 en recámara)
+Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 2)`),
+  },
+  {
     id: 'fuerza-dos-dias',
     version: 2,
     nombre: 'Cuerpo completo, dos días: fuerza',

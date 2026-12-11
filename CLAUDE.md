@@ -2230,3 +2230,13 @@ versión 12, sin tocar.
 - 0.98.2: al actualizar una rutina, `compartirPlanes` va antes que `reutilizarPlanes`, así cada serie se queda con la de
   la misma regla hecha más recientemente (en la cuenta de Dan, la banca del día A y el sumo cogían series del 03-11 y
   del 30-10 en vez de las del 26-11 y el 20-11), y una serie «retirada» que se vuelve a usar pasa a ser de la rutina.
+
+## 0.98.3 (11-12-2026): su borrador 18, «Fuerza mínima, 4 días»
+
+`datos-privados/rutina-dan-borrador-18.md` (Dan está quemado y pide lo mínimo que siga dando fuerza). Prehecha nueva
+`fuerza-minima-cuatro-dias` (versión 1); las de dos y cuatro días no se tocan. Cuatro días en rotación (sin
+`diasSemana`): D1 y D3 sentadilla + banca, D2 sumo + remo, D4 militar + remo. Cada básico: aproximaciones (barra × 5 y
+70 % × 2; remo solo 70 % × 2), máxima 1-2 según tu 1RM y 1 bajada al 80 % con 2 en recámara (3-5; sumo 2-4).
+Calentamiento: carrera 10 min y «Movilidad dinámica de pierna» 2 min (con los círculos de brazos en la nota). Sin
+accesorios, Bilbo ni descendentes. Con `compartirPlanes`, casi todas sus series siguen el historial de las de antes; la
+bajada del militar es nueva (antes llevaba descendente).
