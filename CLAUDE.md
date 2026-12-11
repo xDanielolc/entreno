@@ -2227,3 +2227,6 @@ versión 12, sin tocar.
   fría) y curl femoral; día B = militar, banca y remo Bilbo, curl martillo, tríceps, movilidad de pierna y sumo. Los
   opcionales, al final. Comprobado que «Actualizar mi rutina» no suelta ninguna serie con historial (`compartirPlanes`
   también actúa al actualizar).
+- 0.98.2: al actualizar una rutina, `compartirPlanes` va antes que `reutilizarPlanes`, así cada serie se queda con la de
+  la misma regla hecha más recientemente (en la cuenta de Dan, la banca del día A y el sumo cogían series del 03-11 y
+  del 30-10 en vez de las del 26-11 y el 20-11), y una serie «retirada» que se vuelve a usar pasa a ser de la rutina.

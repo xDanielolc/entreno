@@ -838,6 +838,7 @@ function compartirPlanes(datos, rutina) {
           .sort((a, b) => ultimaVez.get(b.id).localeCompare(ultimaVez.get(a.id)))[0];
         if (!viejo) return pid;
         usados.add(viejo.id);
+        if (viejo.soloRutina === 'retirada') viejo.soloRutina = rutina.id;
         ej.series = ej.series.filter((p) => p.id !== nuevo.id);
         return viejo.id;
       });
@@ -864,8 +865,9 @@ export function actualizarDesdePlantilla(datos, rutinaId) {
   // Cada día conserva su id (por orden): así la app sabe por qué día vas.
   dias.forEach((dia, k) => { if (rutina.dias[k]) dia.id = rutina.dias[k].id; });
   rutina.dias = dias;
-  reutilizarPlanes(datos, rutina);
+  // Primero las series ya hechas (la más reciente de cada regla); después, las demás de antes.
   compartirPlanes(datos, rutina);
+  reutilizarPlanes(datos, rutina);
   // Las series nuevas que no casan con ninguna de antes siguen el historial de la del mismo puesto.
   enlazarPorPuesto(datos, rutina);
   rutina.descripcion = `${plantilla.porQue}\n\n${plantilla.comoSeHace}`;
