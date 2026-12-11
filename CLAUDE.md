@@ -2206,7 +2206,7 @@ de antes la ducha se perdía igual.
 ## 0.97.1 (11-12-2026): su borrador 17, como rutina nueva
 
 `datos-privados/rutina-dan-borrador-17.md` sustituye al 16. Por decisión de Dan es una prehecha **nueva**,
-«Fuerza torso y pierna: dos días» (`fuerza-dos-dias`, versión 1): días A y B de cuerpo entero alternos (A: sentadilla,
+«Cuerpo completo, dos días: fuerza» (`fuerza-dos-dias`, versión 1; en la 0.97.1 se llamaba «Fuerza torso y pierna: dos días»): días A y B de cuerpo entero alternos (A: sentadilla,
 banca y remo pesados, dominadas en racimo y curl femoral; B: sumo y militar pesados, banca y remo con Bilbo, curl
 martillo y tríceps sobre la cabeza; laterales, gemelo y rueda opcionales en los dos). La de cuatro días se queda en su
 versión 12, sin tocar.

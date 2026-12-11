@@ -50,7 +50,7 @@ export const PLANTILLAS = [
   {
     id: 'fuerza-dos-dias',
     version: 1,
-    nombre: 'Fuerza torso y pierna: dos días',
+    nombre: 'Cuerpo completo, dos días: fuerza',
     autor: 'Dan (su rutina de 12-2026)',
     resumen: 'Dos días de cuerpo entero, A y B alternos, solo con barra, mancuernas y tu peso (y el curl femoral sentado). '
       + 'Cada básico pesado vuelve cada semana: una serie máxima de 1-2 y series de bajada al 80 % con 2 en recámara; banca y remo, '
