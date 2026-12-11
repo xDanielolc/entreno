@@ -48,6 +48,66 @@ const deTexto = (texto) => ({ texto, dias: analizarRutina(texto).dias.map((d) =>
 
 export const PLANTILLAS = [
   {
+    id: 'fuerza-dos-dias',
+    version: 1,
+    nombre: 'Fuerza torso y pierna: dos días',
+    autor: 'Dan (su rutina de 12-2026)',
+    resumen: 'Dos días de cuerpo entero, A y B alternos, solo con barra, mancuernas y tu peso (y el curl femoral sentado). '
+      + 'Cada básico pesado vuelve cada semana: una serie máxima de 1-2 y series de bajada al 80 % con 2 en recámara; banca y remo, '
+      + 'además, con una Bilbo y una normal el día B. Los accesorios, una serie y al final una descendente o miorrepeticiones. Unos 75 min por día.',
+    porQue: 'Si entrenas una o dos veces por semana, una rutina de cuatro días hace que cada día pesado vuelva cada tres semanas; con dos '
+      + 'días de cuerpo entero cada músculo trabaja dos veces por semana. Con el mismo volumen, repartirlo en más días da un crecimiento '
+      + 'parecido (Schoenfeld 2019) y practicar el 1RM más a menudo ayuda a la fuerza (Mattocks 2017). La fuerza máxima se gana sobre todo '
+      + 'con cargas altas y varias series (Lopez 2021; Currier 2023) y quedándose a 2 del fallo en lo pesado (Pareja-Blanco 2017; Robinson '
+      + '2024). La serie máxima de 1-2 repeticiones es la que mejor mide el 1RM (Mayhew 2008); añadirle series de bajada pudo dar más '
+      + 'fuerza (Androulakis-Korakakis 2021). Por encima de 12 repeticiones la recámara se calcula peor (Halperin 2022). La serie Bilbo, '
+      + 'ligera y rápida como primera serie, no perjudica el 1RM (González-Alcázar 2025). Tríceps estirado (Maeo 2023), curl femoral '
+      + 'sentado (Maeo 2021 y 2024), una serie descendente al final para ahorrar tiempo (Sødal 2023) y dominadas en racimos de 1-2 con '
+      + 'pausas (Cuevas-Aburto 2021). Descansos de 2 min en lo pesado: con 3 min se ganó algo más que con 1 (Schoenfeld 2016), pero la '
+      + 'fuerza se gana también con descansos cortos (Grgic 2018). Calentar mejora el rendimiento (Fradkin 2010; Abad 2011). Decisiones '
+      + 'prácticas sin estudio propio: el reparto de A y B, las series de bajada, el 90 % de la máxima y el 80 % de las bajadas, las '
+      + 'aproximaciones, los 2 min y las miorrepeticiones como alternativa a la descendente.',
+    comoSeHace: 'Alterna A y B con al menos 48 h entre sesiones y sin pasar de 4-5 días sin entrenar; si una semana vas tres veces, '
+      + 'sigues alternando (A-B-A y la siguiente B-A-B). Calentamiento, en este orden: 10 min de carrera suave, 4 min de movilidad de pie '
+      + 'y las aproximaciones de cada básico pesado justo antes de él, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el remo '
+      + 'del día A, solo 70 % × 2; en el sumo, la primera con los discos grandes más ligeros). Nunca estires un músculo 60 s o más '
+      + 'seguidos antes de un básico pesado. Serie máxima: 1-2 repeticiones a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un '
+      + '5-10 % y haz otra sola (la app te lo propone). Series de bajada al 80 % de tu 1RM con 2 en recámara: las repeticiones, las que '
+      + 'salgan; la recámara corrige el peso de una sesión a la siguiente y a mitad del ejercicio no sube. La Bilbo, de 23-25 a 15 '
+      + 'repeticiones con 2 en recámara, superando la anterior; la normal de después, con los kilos de la última vez de ese día y una '
+      + 'repetición más. Los accesorios, una serie con 2 en recámara y, al final, a elegir cada día: descendente (sin descanso, quita un '
+      + '20-25 % y sigue hasta 0-1; en banca y militar, hasta 1) o miorrepeticiones (15-20 s y miniseries de 3-5 con el mismo peso, hasta '
+      + '3 o hasta que una salga de menos de 3). Sin descendentes en sentadilla, sumo ni remo, que cargan la espalda baja. Descansos con '
+      + 'el reloj de la app: 2 min en todo lo pesado y cuando suena, empiezas; 60-90 s en los accesorios y 45-60 s en los racimos. Si un '
+      + 'día te sobra tiempo, los opcionales del final, por orden. Con mancuernas, los kilos son por mancuerna y las repeticiones, por brazo.',
+    ...deTexto(`Día A: Sentadilla, banca y remo pesados · 75 min
+Carrera: calentamiento 10 min (suave, a ritmo de poder hablar y en llano)
+Movilidad dinámica de torso: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; palo, barra vacía o toalla por encima de la cabeza, 10; giros de tronco con el palo en los hombros, 10 por lado)
+Movilidad dinámica de pierna: calentamiento 2 min (de pie y sin pausas: balanceos de pierna adelante y atrás, 10 por pierna; laterales, 10 por pierna; sentadilla profunda sin peso con 2 s abajo, 8; bisagra de cadera sin peso, 8)
+Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
+Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (como la sentadilla; en la segunda bajada, sin descanso, quita un 20-25 % y sigue hasta 1 en recámara, nunca al fallo sin ayudante)
+Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (ya llegas caliente: una sola aproximación; como la sentadilla, sin serie descendente porque carga la espalda baja)
+Dominadas: 4 × 1-2 (en racimo: 45-60 s entre series, sin llegar al fallo; cuando salgan 3 seguidas, 3 × 3)
+Curl femoral sentado: 1 × 8-12 con 2 en recámara, serie descendente en la última (al final, descendente hasta 0-1 en recámara o miorrepeticiones; en su ficha, «de un solo sitio»; 60-90 s)
+Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional)
+Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional)
+Rueda abdominal: 2 × 8-12 con 2 en recámara (opcional)
+
+Día B: Sumo y militar pesados · 75 min
+Carrera: calentamiento 10 min (como el día A)
+Movilidad dinámica de torso: calentamiento 2 min (como el día A)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día A y además sentadilla sumo sin peso con 2 s abajo, 8)
+Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajadas al 80 % con 2 en recámara, sin serie descendente; 2 min)
+Press militar: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (como el sumo; la descendente, hasta 1 en recámara)
+Press de banca: Bilbo + 1 × 6-8 con 2 en recámara, serie descendente en la última (la Bilbo hace de aproximación: de 23-25 a 15 repeticiones con 2 en recámara, superando la anterior; la normal, con los kilos de la última vez de este día; la descendente hasta 1; 2 min)
+Remo con barra: Bilbo + 1 × 6-8 con 2 en recámara (como la banca, sin serie descendente; 2 min)
+Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
+Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional)
+Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional)
+Rueda abdominal: 2 × 8-12 con 2 en recámara (opcional)`),
+  },
+  {
     id: 'fuerza-sin-maquinas',
     // Sube este número cada vez que cambie la rutina: las rutinas hechas con
     // una versión anterior ofrecen actualizarse.
@@ -680,6 +740,7 @@ export function anadirPlantilla(datos, plantilla) {
     rutina.versionPlantilla = plantilla.version ?? 1;
     rutina.descripcion = `${plantilla.porQue}\n\n${plantilla.comoSeHace}`;
     if (tipoDePlantilla(plantilla) === 'flexibilidad') rutina.sedeId = sedeDeCasa(datos);
+    compartirPlanes(datos, rutina);
     return id;
   }
   const rutina = {
@@ -749,6 +810,41 @@ function reutilizarPlanes(datos, rutina) {
   }
 }
 
+// Una rutina nueva con series iguales a otras que ya has hecho (de otra rutina
+// o del ejercicio) usa esas mismas: así sigue su «última vez», su ciclo Bilbo
+// y su corrección por recámara, en vez de empezar de cero (Dan, 11-12-2026: la
+// rutina de dos días junto a la de cuatro). La serie compartida sigue siendo
+// de su rutina de antes; esta solo la nombra. Si hay varias, la hecha más
+// recientemente. Cambia `datos`.
+function compartirPlanes(datos, rutina) {
+  const ultimaVez = new Map();
+  for (const s of datos.sesiones ?? []) {
+    if (s.borrada) continue;
+    for (const x of s.ejercicios ?? []) for (const y of x.series ?? []) {
+      if (y.hecha && y.planId && !(ultimaVez.get(y.planId) >= s.fecha)) ultimaVez.set(y.planId, s.fecha);
+    }
+  }
+  for (const dia of rutina.dias) {
+    const usados = new Set();
+    for (const item of dia.ejercicios) {
+      const ej = datos.ejercicios.find((e) => e.id === item.ejercicioId);
+      if (!ej || !Array.isArray(item.series)) continue;
+      item.series = item.series.map((pid) => {
+        const nuevo = ej.series.find((p) => p.id === pid);
+        if (!nuevo || nuevo.soloRutina !== rutina.id || ultimaVez.has(nuevo.id)) return pid;
+        const viejo = ej.series
+          .filter((q) => q !== nuevo && q.soloRutina !== rutina.id && ultimaVez.has(q.id) && !usados.has(q.id)
+            && firmaPlan(q) === firmaPlan(nuevo) && (q.lado ?? null) === (nuevo.lado ?? null))
+          .sort((a, b) => ultimaVez.get(b.id).localeCompare(ultimaVez.get(a.id)))[0];
+        if (!viejo) return pid;
+        usados.add(viejo.id);
+        ej.series = ej.series.filter((p) => p.id !== nuevo.id);
+        return viejo.id;
+      });
+    }
+  }
+}
+
 export function actualizarDesdePlantilla(datos, rutinaId) {
   const rutina = datos.rutinas.find((r) => r.id === rutinaId);
   const plantilla = PLANTILLAS.find((x) => x.id === rutina?.plantilla);
@@ -769,6 +865,7 @@ export function actualizarDesdePlantilla(datos, rutinaId) {
   dias.forEach((dia, k) => { if (rutina.dias[k]) dia.id = rutina.dias[k].id; });
   rutina.dias = dias;
   reutilizarPlanes(datos, rutina);
+  compartirPlanes(datos, rutina);
   // Las series nuevas que no casan con ninguna de antes siguen el historial de la del mismo puesto.
   enlazarPorPuesto(datos, rutina);
   rutina.descripcion = `${plantilla.porQue}\n\n${plantilla.comoSeHace}`;

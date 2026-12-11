@@ -238,6 +238,10 @@ export function rmReciente(datos, ejercicio, semanas = 8, { excluirSesion } = {}
   // baja el peso (Dan, 26-10: «que mande la mejor de las 3 últimas»).
   let mejor = null;
   let mejorCorta = null;
+  // Una «máxima» que salió de 4 a 12 repeticiones (sumo 100 × 8, remo 82,5 × 4)
+  // no mide tan bien como una de 1-3, pero dice que la referencia iba por
+  // detrás: si da más que las máximas, manda ella (borrador 17, apartado 4).
+  let maximaLarga = null;
   const maximas = new Map();     // sesión → su mejor máxima
   for (const x of seriesDeEjercicio(datos, ejercicio.id, { excluirSesion })) {
     // Lo cargado de los Excel no mueve tus pesos de ahora (otro gimnasio, otra forma de apuntar).
@@ -247,10 +251,15 @@ export function rmReciente(datos, ejercicio, semanas = 8, { excluirSesion } = {}
     const dato = { valor: redondear(rm, 1), fecha: x.sesion.fecha, serie: x.serie };
     if (!mejor || rm > mejor.valor) mejor = dato;
     if (valeParaReferencia(ejercicio, x.serie) && (!mejorCorta || rm > mejorCorta.valor)) mejorCorta = dato;
-    if (esSerieMaxima(ejercicio, x.serie) && !(maximas.get(x.sesion.id)?.valor >= dato.valor)) maximas.set(x.sesion.id, dato);
+    if (esSerieMaxima(ejercicio, x.serie)) {
+      if (!(maximas.get(x.sesion.id)?.valor >= dato.valor)) maximas.set(x.sesion.id, dato);
+    } else if (esMaximaLarga(ejercicio, x.serie) && !(maximaLarga?.valor >= dato.valor)) maximaLarga = dato;
   }
   const ultimas = ultimasMaximas(maximas);
-  if (ultimas.length) return { ...mejorDe(ultimas), corta: true, maxima: true, maximas: ultimas };
+  if (ultimas.length) {
+    const gana = maximaLarga && maximaLarga.valor > mejorDe(ultimas).valor ? maximaLarga : mejorDe(ultimas);
+    return { ...gana, corta: true, maxima: true, maximas: ultimas, maximaLarga };
+  }
   if (mejorCorta) return { ...mejorCorta, corta: true };
   if (mejor) return { ...mejor, corta: false };
   const siempre = rmDeReferencia(datos, ejercicio, { excluirSesion, referencia: true });
@@ -311,7 +320,7 @@ export function rmDelEjercicio(datos, ejercicio, { sesion = null, antesDe = null
   // ella y las dos anteriores (un día malo no baja el peso; uno bueno lo sube ya).
   if (hoyMaxima) {
     const anteriores = (base?.maximas ?? []).slice(0, MAXIMAS_QUE_CUENTAN - 1);
-    const gana = mejorDe([hoyMaxima, ...anteriores]);
+    const gana = mejorDe([hoyMaxima, ...anteriores, ...(base?.maximaLarga ? [base.maximaLarga] : [])]);
     if (gana === hoyMaxima) return { valor: hoyMaxima.valor, origen: 'hoy', serie: hoyMaxima.serie, corta: true, maxima: true };
     return { valor: gana.valor, origen: 'historial', fecha: gana.fecha, serie: gana.serie, corta: true, maxima: true };
   }
@@ -367,6 +376,12 @@ function hermanosDe(ejercicio, plan) {
 // de partida mal) no es una máxima y no manda.
 export function esSerieMaxima(ejercicio, serie) {
   return esMaxima((ejercicio?.series ?? []).find((p) => p.id === serie?.planId)) && serie.esfuerzo > 0 && serie.esfuerzo <= 3;
+}
+// Una serie hecha con la regla de la máxima pero de 4 a 12 repeticiones: el
+// peso propuesto se quedó corto.
+function esMaximaLarga(ejercicio, serie) {
+  return esMaxima((ejercicio?.series ?? []).find((p) => p.id === serie?.planId)) && serie.esfuerzo > 3
+    && valeParaReferencia(ejercicio, serie);
 }
 // La recámara corrige el porcentaje entre sesiones (borrador 14, apartado 5):
 // si en la última sesión todas las series de bajada llegaron al tope del rango

@@ -2202,3 +2202,21 @@ de antes la ducha se perdía igual.
   `files/<id>/revisions`); Drive junta las viejas en una por medio día y las de antes de ~10 días no deja bajarlas.
 
 - 0.97.0 (11-12-2026, conversación de hábitos): hábitos en pausa. Campo opcional `pausas: [{ desde, hasta? }]` (sin cambio de esquema); `toca()` devuelve false en esos días, así que ni sale la tarjeta ni cuenta en el porcentaje, y lo anterior sigue contando. `pausar`, `reanudar` (cierra la pausa con `hasta` = hoy y reinicia `faseDesde`), `enPausa`, `pausadoHoy` en habitos.js; botón Pausar/Reanudar en cada ficha y la fila del cuadrante atenuada con «en pausa».
+
+## 0.97.1 (11-12-2026): su borrador 17, como rutina nueva
+
+`datos-privados/rutina-dan-borrador-17.md` sustituye al 16. Por decisión de Dan es una prehecha **nueva**,
+«Fuerza torso y pierna: dos días» (`fuerza-dos-dias`, versión 1): días A y B de cuerpo entero alternos (A: sentadilla,
+banca y remo pesados, dominadas en racimo y curl femoral; B: sumo y militar pesados, banca y remo con Bilbo, curl
+martillo y tríceps sobre la cabeza; laterales, gemelo y rueda opcionales en los dos). La de cuatro días se queda en su
+versión 12, sin tocar.
+- `compartirPlanes()` (plantillas.js): al añadir una prehecha escrita como texto (y al actualizarla), cada serie nueva
+  que nunca se ha hecho y es igual (`firmaPlan`, mismo lado) que una serie ya hecha del ejercicio usa esa misma (la hecha
+  más recientemente): conserva «la última vez», el ciclo Bilbo y la corrección por recámara. La serie sigue siendo de su
+  rutina de antes (`soloRutina`); la nueva solo la nombra en `item.series`.
+- 1RM de referencia: una serie con la regla de la máxima que salió de 4 a 12 repeticiones (`esMaximaLarga`) manda si da
+  más que las 3 últimas máximas (`rmReciente` → `maximaLarga`; también en el entreno). En los datos de Dan las
+  referencias ya se habían puesto al día (sumo 117,5 de su 100 × 8, remo 104,6 de su 82,5 × 4, sentadilla 165,4 de su
+  132,5 × 3) porque no tenían una máxima de 1-3 en las últimas 8 semanas; el arreglo cubre el caso en que sí la hay.
+- Aprender («Cómo calentar», series de bajada y «Cómo progresa esta rutina») vale para las dos rutinas.
+- Los descansos por tipo de serie ya eran los del borrador (2 min lo pesado, 1:15 accesorios, 50 s racimos).
