@@ -8,6 +8,7 @@ import {
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
   apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde, pausadoHoy, pausar, reanudar,
+  MOTIVOS, apuntarMotivo, elegirFrase, FRASES_NO, listoParaBajar, motivosEntre, resumenPeriodos, BAJAR_DIAS, BAJAR_POR_DEBAJO,
   textoDias, tieneFases, toca, valorDe,
 } from '../habitos.js';
 import { aviso, confirmar, fechaLarga, h, nuevoId } from '../ui.js';
@@ -25,6 +26,15 @@ function guardarLuego(fecha, lista) {
   try { localStorage.setItem(CLAVE_LUEGO, JSON.stringify({ fecha, lista })); } catch { /* nada */ }
 }
 let deshacer = [];      // [{ fecha, id }] de lo contestado con las tarjetas, lo último al final
+let motivoPendiente = null; // { fecha, id, frase } tras un «No»: la tarjeta pregunta qué ha pasado
+const CLAVE_FRASES = 'entreno-habitos-frases';
+function fraseNueva() {
+  let recientes = [];
+  try { recientes = JSON.parse(localStorage.getItem(CLAVE_FRASES) || '[]'); } catch { /* nada */ }
+  const i = elegirFrase(recientes);
+  try { localStorage.setItem(CLAVE_FRASES, JSON.stringify([i, ...recientes].slice(0, 6))); } catch { /* nada */ }
+  return FRASES_NO[i];
+}
 let mesElegido = null;  // 'AAAA-MM' del cuadrante
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
@@ -35,10 +45,17 @@ export function vistaHabitos(contenedor) {
   const hoy = diaDeHabitos();
   const paraSubir = habitosActivos(d).find((x) => listoParaSubir(d, x, hoy));
   const paraMasTarde = habitosActivos(d).find((x) => sugerirMasTarde(d, x, hoy));
+  const paraBajar = habitosActivos(d).find((x) => listoParaBajar(d, x, hoy));
+  const pendienteMotivo = motivoPendiente && estadoDe(d, d.habitos.find((x) => x.id === motivoPendiente.id) ?? {}, motivoPendiente.fecha) === 'no'
+    ? motivoPendiente : null;
+  let aviso1 = '';
+  if (paraSubir) aviso1 = tarjetaSubir(d, paraSubir, hoy);
+  else if (paraBajar) aviso1 = tarjetaBajar(d, paraBajar, hoy);
+  else if (paraMasTarde) aviso1 = tarjetaMasTarde(d, paraMasTarde, hoy);
   contenedor.append(
-    paraSubir ? tarjetaSubir(d, paraSubir, hoy) : '',
-    !paraSubir && paraMasTarde ? tarjetaMasTarde(d, paraMasTarde, hoy) : '',
-    habitosActivos(d).length ? tarjetaDelDia(d, hoy) : tarjetaPrimeraVez(),
+    pendienteMotivo ? '' : aviso1,
+    pendienteMotivo ? tarjetaMotivo(d, pendienteMotivo) : habitosActivos(d).length ? tarjetaDelDia(d, hoy) : tarjetaPrimeraVez(),
+    habitosActivos(d).length ? resumen(d, hoy) : '',
     habitosActivos(d).length ? cuadrante(d, hoy) : '',
     editor(d, hoy));
 }
@@ -60,6 +77,78 @@ function tarjetaSubir(d, x, hoy) {
       h('button', { type: 'button', class: 'boton grande secundario', onclick: () => estado.cambiar((y) => {
         const z = y.habitos.find((w) => w.id === x.id); if (z) z.faseNoHasta = hoy;
       }) }, 'Todavía no')));
+}
+
+// Dos semanas por debajo del 30 %: ¿bajamos un escalón? En el más bajo, ¿lo pausamos? No lo hace solo.
+function tarjetaBajar(d, x, hoy) {
+  const n = faseActual(x);
+  const puedeBajar = tieneFases(x) && n > 0;
+  const noTodavia = () => estado.cambiar((y) => {
+    const z = y.habitos.find((w) => w.id === x.id); if (z) z.bajarNoHasta = sumarDias(hoy, 7);
+  });
+  return h('section', { class: 'tarjeta habitos-tarjeta habitos-subir centrado' },
+    h('p', { class: 'habitos-progreso' }, `${x.nombre} · menos del ${BAJAR_POR_DEBAJO} % en ${BAJAR_DIAS} días`),
+    h('h2', {}, puedeBajar ? `¿Bajas a la fase ${n}?` : '¿Lo pausamos un tiempo?'),
+    h('p', { class: 'habitos-minimo' }, puedeBajar ? x.fases[n - 1].minimo
+      : 'Ya está en lo más pequeño. Otra salida: hacer el mínimo aún más pequeño en «Mis hábitos».'),
+    h('div', { class: 'habitos-botones' },
+      h('button', { type: 'button', class: 'boton grande habitos-si', onclick: () => estado.cambiar((y) => {
+        const z = y.habitos.find((w) => w.id === x.id); if (!z) return;
+        if (puedeBajar) ponerFase(z, n - 1, hoy); else pausar(z, hoy);
+      }) }, puedeBajar ? 'Bajar' : 'Pausar'),
+      h('button', { type: 'button', class: 'boton grande secundario', onclick: noTodavia }, 'Todavía no')));
+}
+
+// Tras un «No»: una frase amable y qué ha pasado. Se puede saltar.
+function tarjetaMotivo(d, p) {
+  const x = d.habitos.find((y) => y.id === p.id);
+  const elegir = (m) => {
+    motivoPendiente = null;
+    if (m) estado.cambiar((y) => apuntarMotivo(y, p.fecha, p.id, m));
+    else estado.emitir('vista');
+  };
+  return h('section', { class: 'tarjeta habitos-tarjeta centrado' },
+    h('p', { class: 'habitos-progreso' }, `${x?.nombre ?? ''} · no`),
+    h('p', { class: 'habitos-frase' }, p.frase),
+    h('h2', {}, '¿Qué ha pasado?'),
+    h('div', { class: 'habitos-motivos' }, Object.entries(MOTIVOS).map(([k, m]) =>
+      h('button', { type: 'button', class: 'boton secundario', onclick: () => elegir(k) }, m.texto))),
+    h('button', { type: 'button', class: 'boton enlace', onclick: () => elegir(null) }, 'Prefiero no decirlo'));
+}
+
+// ---------------------------------------------------------------- cómo vas (7, 15 y 30 días)
+function resumen(d, hoy) {
+  const periodos = resumenPeriodos(d, hoy);
+  const cifra = (c) => (c?.posibles ? `${porcentaje(c)} %` : '—');
+  const lista = habitosActivos(d).filter(cuenta).filter((x) => periodos.at(-1).porHabito.get(x.id)?.posibles);
+  const orden = [...lista.filter((x) => x.bloque === 'construccion' && !pausadoHoy(x, hoy)),
+    ...lista.filter((x) => x.bloque !== 'construccion' && !pausadoHoy(x, hoy))];
+  const suma = (filtro) => periodos.map((p) => {
+    const t = { posibles: 0, si: 0 };
+    for (const x of orden.filter(filtro)) { const c = p.porHabito.get(x.id); t.posibles += c.posibles; t.si += c.si; }
+    return t;
+  });
+  const construccion = suma((x) => x.bloque === 'construccion');
+  const filas = orden.map((x) => h('tr', {}, h('td', {}, x.nombre),
+    ...periodos.map((p) => h('td', { class: 'num' }, cifra(p.porHabito.get(x.id))))));
+  const desde30 = periodos.at(-1).desde;
+  const motivos = orden.map((x) => {
+    const m = motivosEntre(d, x, desde30, sumarDias(hoy, -1));
+    const claves = Object.keys(m).sort((a, b) => m[b] - m[a]);
+    if (!claves.length) return '';
+    return h('li', {}, h('strong', {}, x.nombre), ': ', claves.map((k) => `${MOTIVOS[k].texto.toLowerCase()} ${m[k]}`).join(', '),
+      h('span', { class: 'suave' }, ` → ${MOTIVOS[claves[0]].arreglo}`));
+  }).filter(Boolean);
+  return h('section', { class: 'tarjeta' },
+    h('h2', {}, 'Cómo vas'),
+    h('table', { class: 'tabla-musculos' },
+      h('thead', {}, h('tr', {}, h('th', {}, ''), ...periodos.map((p) => h('th', { class: 'num' }, `${p.dias} días`)))),
+      h('tbody', {}, ...filas,
+        h('tr', { class: 'habitos-total' }, h('td', {}, h('strong', {}, 'En construcción')),
+          ...construccion.map((c) => h('td', { class: 'num' }, h('strong', {}, cifra(c))))),
+        h('tr', { class: 'habitos-total' }, h('td', {}, 'Todos'), ...periodos.map((p) => h('td', { class: 'num' }, cifra(p.total)))))),
+    h('p', { class: 'suave' }, 'Sin contar hoy. Lo que no apuntaste cuenta como no hecho.'),
+    motivos.length ? h('div', {}, h('h3', {}, 'Por qué no, en 30 días'), h('ul', { class: 'habitos-motivos-lista' }, ...motivos)) : '');
 }
 
 // Varios días seguidos dejándolo para luego: ¿lo pasamos más tarde en el día? No lo mueve solo.
@@ -109,6 +198,7 @@ function tarjetaDelDia(d, hoy) {
   const contestar = (valor) => {
     guardarLuego(hoy, leerLuego(hoy).filter((a) => a.id !== actual.id));
     deshacer.push({ fecha: hoy, id: actual.id });
+    motivoPendiente = valor === 'no' && !actual.enlace ? { fecha: hoy, id: actual.id, frase: fraseNueva() } : null;
     estado.cambiar((x) => { responder(x, hoy, actual.id, valor); apuntarHora(x, hoy, actual.id); });
   };
   const luego = () => {
@@ -136,6 +226,8 @@ function tarjetaDelDia(d, hoy) {
       + textoFase(d, actual, hoy)),
     h('h2', { class: 'habitos-nombre' }, actual.nombre),
     minimoDe(actual) ? h('p', { class: 'habitos-minimo' }, minimoDe(actual)) : '',
+    actual.plan ? h('p', { class: 'habitos-plan' }, actual.plan) : '',
+    actual.premio ? h('p', { class: 'habitos-premio' }, `Premio: ${actual.premio}`) : '',
     h('div', { class: `habitos-botones${enlace?.opciones?.length === 3 ? ' tres' : ''}` }, ...botones),
     botonDeshacer());
 }
@@ -144,9 +236,10 @@ function botonDeshacer() {
   if (!deshacer.length) return '';
   return h('button', { type: 'button', class: 'boton enlace', onclick: () => {
     const { fecha, id } = deshacer.pop();
+    if (motivoPendiente?.id === id) motivoPendiente = null;
     // Lo deshecho vuelve a salir el primero.
     guardarLuego(fecha, [{ id, marca: -1 }, ...leerLuego(fecha).filter((a) => a.id !== id)]);
-    estado.cambiar((x) => { responder(x, fecha, id, null); quitarHora(x, fecha, id); });
+    estado.cambiar((x) => { responder(x, fecha, id, null); quitarHora(x, fecha, id); apuntarMotivo(x, fecha, id, null); });
   } }, 'Deshacer la última');
 }
 
@@ -300,6 +393,12 @@ function editor(d, hoy) {
         onchange: () => estado.emitir('vista') })),
     tieneFases(x) ? '' : h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Lo mínimo que cuenta'),
       h('input', { type: 'text', value: x.minimo ?? '', oninput: (e) => cambiar(x.id, (z) => { z.minimo = e.target.value; }, { tecleo: true }) })),
+    x.enlace ? '' : h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Tu plan: «Después de…, hago…»'),
+      h('input', { type: 'text', value: x.plan ?? '', placeholder: 'Después de levantarme, me siento en la cama y…',
+        oninput: (e) => cambiar(x.id, (z) => { z.plan = e.target.value; }, { tecleo: true }) })),
+    x.enlace ? '' : h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Premio (lo que solo te das con este hábito)'),
+      h('input', { type: 'text', value: x.premio ?? '', placeholder: 'Ej.: el audiolibro, solo en el gym',
+        oninput: (e) => cambiar(x.id, (z) => { z.premio = e.target.value; }, { tecleo: true }) })),
     editorFases(d, x, hoy, cambiar),
     h('div', { class: 'fila-marcas compacta' }, DIAS_SEMANA.map((letra, k) => {
       const dias = x.dias?.length ? x.dias : TODOS_LOS_DIAS;

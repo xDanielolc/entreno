@@ -356,3 +356,86 @@ export function textoDias(dias) {
   if (!dias?.length || dias.length === 7) return 'Todos los días';
   return dias.map((d) => DIAS_SEMANA[d]).join(' ');
 }
+
+// ---------------------------------------------------------------- plan, premio, motivos y resumen (0.98.0, 11-12-2026)
+// Lo pidió Dan tras la revisión del 11-12 (propuestas 5, 6, 7, 9, 10 y 15). Todo con campos opcionales, sin esquema.
+// - Hábito: `plan` («Después de X, hago Y»: intención de implementación, d = 0,65 en Gollwitzer y Sheeran 2006) y
+//   `premio` (lo que solo te das con ese hábito: emparejar tentaciones, Milkman 2014). Salen en la tarjeta.
+// - Motivo de cada «No»: `registroHabitos[].m = { [idHabito]: clave de MOTIVOS }`. Cada motivo señala qué ley de
+//   Hábitos Atómicos falla, para saber qué cambiar. Al marcar «No» sale además una frase compasiva (Breines y Chen
+//   2012: la autocompasión tras un fallo aumenta las ganas de mejorar; Lally 2010: un fallo suelto no deshace el hábito).
+// - Bajar: un hábito en construcción que lleva 14 días por debajo del 30 % propone bajar un escalón (o pausarlo si
+//   ya está en el más bajo). Como al subir, no lo hace solo. `bajarNoHasta`: no vuelve a preguntar hasta ese día.
+export const MOTIVOS = {
+  olvido: { texto: 'Se me olvidó', arreglo: 'hacerlo obvio: una señal más clara' },
+  tiempo: { texto: 'No me dio tiempo', arreglo: 'hacerlo fácil: un mínimo más pequeño u otro momento' },
+  ganas: { texto: 'No me apetecía', arreglo: 'hacerlo atractivo: un premio que solo tengas con él' },
+  imposible: { texto: 'No se podía', arreglo: 'nada que cambiar: fue el día' },
+};
+
+export function apuntarMotivo(datos, fecha, idHabito, motivo) {
+  const dia = diaDeRegistro(datos, fecha);
+  dia.m ??= {};
+  if (motivo) dia.m[idHabito] = motivo;
+  else delete dia.m[idHabito];
+}
+
+export const motivoDe = (datos, fecha, idHabito) =>
+  (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.m?.[idHabito] ?? null;
+
+// { olvido: n, tiempo: n, ... } de los días entre dos fechas en que el hábito quedó en «no».
+export function motivosEntre(datos, habito, desde, hasta) {
+  const salida = {};
+  for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
+    if (estadoDe(datos, habito, f) !== 'no') continue;
+    const m = motivoDe(datos, f, habito.id);
+    if (m && MOTIVOS[m]) salida[m] = (salida[m] ?? 0) + 1;
+  }
+  return salida;
+}
+
+export const FRASES_NO = [
+  'Un día suelto no deshace un hábito: Lally lo midió en 2010.',
+  'Hoy no ha salido. Es un dato, no un juicio.',
+  'Lo que cuenta es el mes, no el día.',
+  'Un no no borra los síes de antes.',
+  'Mañana, el mínimo. Nada más.',
+  'Fallar y volver es exactamente como se forma un hábito.',
+  'Háblate como le hablarías a quien se sienta en tu consulta.',
+  'Nadie construye un hábito sin días así.',
+  'Apuntarlo ya es seguir mirándolo. Eso también cuenta.',
+  'Los hábitos tardan meses; un día es ruido.',
+  '¿Qué lo haría un poco más fácil mañana? Con eso basta.',
+  'No hace falta compensar nada. Mañana se sigue.',
+  'Ser amable contigo después de fallar te hace volver antes, no aflojar.',
+  'Tu yo de mañana empieza igual de limpio.',
+];
+
+// Una frase al azar que no esté entre las últimas que salieron (`recientes`: índices).
+export function elegirFrase(recientes = [], azar = Math.random) {
+  const libres = FRASES_NO.map((_, i) => i).filter((i) => !recientes.includes(i));
+  const lista = libres.length ? libres : FRASES_NO.map((_, i) => i);
+  return lista[Math.floor(azar() * lista.length) % lista.length];
+}
+
+// Porcentajes de los últimos N días, sin contar hoy (que aún está a medias).
+export const PERIODOS_RESUMEN = [7, 15, 30];
+export function resumenPeriodos(datos, hoy, periodos = PERIODOS_RESUMEN) {
+  const ayer = sumarDias(hoy, -1);
+  return periodos.map((n) => ({ dias: n, desde: sumarDias(hoy, -n), hasta: ayer, ...cuentas(datos, sumarDias(hoy, -n), ayer, hoy) }));
+}
+
+export const BAJAR_DIAS = 14;
+export const BAJAR_POR_DEBAJO = 30;
+export const BAJAR_MIN_POSIBLES = 6;
+export function listoParaBajar(datos, habito, hoy) {
+  if (habito.bloque !== 'construccion' || !cuenta(habito) || habito.enlace || pausadoHoy(habito, hoy)) return false;
+  if (habito.bajarNoHasta && habito.bajarNoHasta >= hoy) return false;
+  const desde = sumarDias(hoy, -BAJAR_DIAS);
+  const inicio = habito.faseDesde ?? habito.desde;
+  if (!inicio || inicio > desde) return false;
+  // Si volvió de una pausa hace menos de 14 días, tampoco: le falta rodaje.
+  if ((habito.pausas ?? []).some((p) => p.hasta && p.hasta > desde)) return false;
+  const c = cuentas(datos, desde, sumarDias(hoy, -1), hoy).porHabito.get(habito.id);
+  return Boolean(c && c.posibles >= BAJAR_MIN_POSIBLES && porcentaje(c) < BAJAR_POR_DEBAJO);
+}
