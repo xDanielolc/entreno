@@ -69,11 +69,11 @@ export function valorDe(datos, habito, fecha) {
 
 // Enlazados a otros datos de la app (0.99.0, 12-12-2026, petición de Dan): `auto: 'levantarse' | 'entreno'`. La
 // respuesta sale sola de lo que ya hay, y lo que contestes en la tarjeta se guarda como siempre en `registroHabitos`:
-// - levantarse: sí si `diario.levantado` cae a ±30 min de `perfil.levantarseObjetivo`, la misma regla que el plan del
-//   sueño. Mientras no llega la hora del reloj vale lo que contestaste; cuando llega, manda ella (lo eligió Dan).
+// - levantarse: sí si `diario.levantado` es como mucho 30 min después de `perfil.levantarseObjetivo` (el margen del
+//   plan del sueño); antes de la hora también cuenta, porque para Dan la hora es un tope (12-12-2026). Mientras no llega la hora del reloj vale lo que contestaste; cuando llega, manda ella (lo eligió Dan).
 // - entreno: sí si ese día terminaste un entrenamiento en la app; si no, vale lo que contestes (ir sin apuntarlo).
 export const AUTOS = {
-  levantarse: 'Se rellena solo con la hora a la que te levantas (Sueño): sí si fue a ±30 min de tu hora. Hasta que '
+  levantarse: 'Se rellena solo con la hora a la que te levantas (Sueño): sí si fue antes de tu hora o como mucho 30 min después. Hasta que '
     + 'llega esa hora vale lo que contestes; cuando llega, manda ella.',
   entreno: 'Se marca solo en sí si ese día terminas un entrenamiento en la app. Si no, vale lo que contestes.',
 };
@@ -87,9 +87,8 @@ export function autoDe(datos, habito, fecha) {
     const lev = enMinutos(entradaDe(datos, fecha)?.levantado);
     const objetivo = enMinutos(datos.perfil?.levantarseObjetivo);
     if (lev == null || objetivo == null) return null;
-    let dif = Math.abs(lev - objetivo);
-    dif = Math.min(dif, 1440 - dif);
-    return dif <= MARGEN_LEVANTARSE_MIN ? 'si' : 'no';
+    // Tu hora es un tope (Dan, 12-12-2026): levantarte antes también cuenta; después, hasta 30 min de margen.
+    return lev <= objetivo + MARGEN_LEVANTARSE_MIN ? 'si' : 'no';
   }
   if (habito?.auto === 'entreno') {
     return (datos.sesiones ?? []).some((s) => !s.borrada && !s.tutorial && s.estado === 'terminada' && s.fecha === fecha)
