@@ -3,7 +3,8 @@
 //
 // - Un hábito: { id, nombre, minimo, dias: [0-6] (0 = lunes), bloque: 'construccion' | 'mantenimiento', orden,
 //   desde: 'AAAA-MM-DD' (antes de ese día no cuenta), borrado?: true }. Borrar es blando, para no perder el historial.
-// - Un día: { id: 'rh_AAAA-MM-DD', fecha, r: { [idHabito]: 'si' | 'no' } }. El id sale de la fecha, así que el móvil
+// - Un día: { id: 'rh_AAAA-MM-DD', fecha, r: { [idHabito]: 'si' | 'no' }, q?: { [idHabito]: true } (no me acuerdo),
+//   t?, luego?, m? }. El id sale de la fecha, así que el móvil
 //   y el ordenador escriben en el mismo registro y la fusión junta las respuestas hábito a hábito.
 // - Un hábito puede ir enlazado al diario del sueño (`enlace: 'alcohol' | 'sensacion'`, desde el 20-11-2026): su
 //   respuesta no va a `registroHabitos`, sino al campo del diario de ese mismo día (el día en que te levantas, igual que
@@ -11,6 +12,7 @@
 //   del reloj. El alcohol cuenta como hecho si fue «nada»; las estrellas no son un hábito y no entran en el porcentaje.
 
 import { ALCOHOL, SENSACIONES, apuntarEnDiario, entradaDe } from './diario.js';
+import { MARGEN_LEVANTARSE_MIN } from './plan-sueno.js';
 
 export const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export const TODOS_LOS_DIAS = [0, 1, 2, 3, 4, 5, 6];
@@ -65,10 +67,54 @@ export function valorDe(datos, habito, fecha) {
   return respuestasDe(datos, fecha)[habito.id] ?? null;
 }
 
-// 'si', 'no' o null, para el cuadrante y las cuentas. Las estrellas no son ni sí ni no.
+// Enlazados a otros datos de la app (0.99.0, 12-12-2026, petición de Dan): `auto: 'levantarse' | 'entreno'`. La
+// respuesta sale sola de lo que ya hay, y lo que contestes en la tarjeta se guarda como siempre en `registroHabitos`:
+// - levantarse: sí si `diario.levantado` cae a ±30 min de `perfil.levantarseObjetivo`, la misma regla que el plan del
+//   sueño. Mientras no llega la hora del reloj vale lo que contestaste; cuando llega, manda ella (lo eligió Dan).
+// - entreno: sí si ese día terminaste un entrenamiento en la app; si no, vale lo que contestes (ir sin apuntarlo).
+export const AUTOS = {
+  levantarse: 'Se rellena solo con la hora a la que te levantas (Sueño): sí si fue a ±30 min de tu hora. Hasta que '
+    + 'llega esa hora vale lo que contestes; cuando llega, manda ella.',
+  entreno: 'Se marca solo en sí si ese día terminas un entrenamiento en la app. Si no, vale lo que contestes.',
+};
+const enMinutos = (hhmm) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm ?? '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+// 'si', 'no' o null (sin dato) según los datos de la app.
+export function autoDe(datos, habito, fecha) {
+  if (habito?.auto === 'levantarse') {
+    const lev = enMinutos(entradaDe(datos, fecha)?.levantado);
+    const objetivo = enMinutos(datos.perfil?.levantarseObjetivo);
+    if (lev == null || objetivo == null) return null;
+    let dif = Math.abs(lev - objetivo);
+    dif = Math.min(dif, 1440 - dif);
+    return dif <= MARGEN_LEVANTARSE_MIN ? 'si' : 'no';
+  }
+  if (habito?.auto === 'entreno') {
+    return (datos.sesiones ?? []).some((s) => !s.borrada && !s.tutorial && s.estado === 'terminada' && s.fecha === fecha)
+      ? 'si' : null;
+  }
+  return null;
+}
+
+// «No me acuerdo» (0.99.0): `registroHabitos[].q = { [idHabito]: true }`, también en los enlazados al diario (así el
+// diario no guarda valores raros). Solo se pone desde el cuadrante en días pasados. No cuenta en el porcentaje (ni
+// hecho ni fallo) y no sale como día sin rellenar.
+export const noSeDe = (datos, fecha, idHabito) =>
+  Boolean((datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.q?.[idHabito]);
+
+// ¿Ese día ya tiene algo? Contestado, «?» o rellenado solo.
+export const contestado = (datos, habito, fecha) =>
+  valorDe(datos, habito, fecha) != null || autoDe(datos, habito, fecha) != null || noSeDe(datos, fecha, habito.id);
+
+// 'si', 'no', '?' o null, para el cuadrante y las cuentas. Las estrellas no son ni sí ni no (pero sí pueden ser «?»).
 export function estadoDe(datos, habito, fecha) {
+  const auto = autoDe(datos, habito, fecha);
+  if (auto) return auto;
   const v = valorDe(datos, habito, fecha);
-  if (v == null || esEstrellas(habito)) return null;
+  if (v == null) return noSeDe(datos, fecha, habito.id) ? '?' : null;
+  if (esEstrellas(habito)) return null;
   // En los enlazados con opciones (alcohol, melatonina), cuenta como hecho la primera.
   const opciones = enlaceDe(habito)?.opciones;
   if (opciones) return v === opciones[0][0] ? 'si' : 'no';
@@ -79,12 +125,15 @@ export function respuestasDe(datos, fecha) {
   return (datos.registroHabitos ?? []).find((x) => x.fecha === fecha)?.r ?? {};
 }
 
-// valor: 'si', 'no' o null (quitar la respuesta).
+// valor: 'si', 'no', '?' (no me acuerdo) o null (quitar la respuesta).
 // En los enlazados, el valor del campo del diario (o null para quitarlo).
 export function responder(datos, fecha, idHabito, valor) {
+  const noSe = valor === '?';
+  if (noSe) valor = null;
   const enlace = enlaceDe((datos.habitos ?? []).find((x) => x.id === idHabito));
-  if (enlace) { apuntarEnDiario(datos, fecha, enlace.campo, valor ?? null); return; }
   const dia = diaDeRegistro(datos, fecha);
+  if (noSe) { dia.q ??= {}; dia.q[idHabito] = true; } else if (dia.q) delete dia.q[idHabito];
+  if (enlace) { apuntarEnDiario(datos, fecha, enlace.campo, valor ?? null); return; }
   if (valor) dia.r[idHabito] = valor;
   else delete dia.r[idHabito];
 }
@@ -148,7 +197,18 @@ export function delDia(datos, fecha) {
 }
 
 export function pendientes(datos, fecha) {
-  return delDia(datos, fecha).filter((x) => valorDe(datos, x, fecha) == null);
+  return delDia(datos, fecha).filter((x) => !contestado(datos, x, fecha));
+}
+
+// Los días de esta semana (de lunes a ayer) con algún hábito que tocaba y quedó sin nada (0.99.0): para el aviso de
+// Inicio y de Hábitos. [{ fecha, faltan: [hábitos] }].
+export function diasSinRellenar(datos, hoy) {
+  const salida = [];
+  for (let f = sumarDias(hoy, -diaSemana(hoy)); f < hoy; f = sumarDias(f, 1)) {
+    const faltan = delDia(datos, f).filter((x) => !contestado(datos, x, f));
+    if (faltan.length) salida.push({ fecha: f, faltan });
+  }
+  return salida;
 }
 
 // La tarjeta que sale ahora. «Luego» aparca un hábito: vuelve a salir después del siguiente que contestes con Sí o
@@ -215,18 +275,21 @@ export function aplazar(aplazados, id, respondidas) {
 }
 
 // Cuentas entre dos fechas (incluidas), sin pasar de `hoy`. «Posibles» son los días en que tocaba: lo que no
-// apuntaste cuenta como no hecho en el porcentaje, y se dice aparte cuántos son.
+// apuntaste cuenta como no hecho en el porcentaje, y se dice aparte cuántos son. Lo marcado con «?» se queda fuera
+// (`nose`): ni hecho ni fallo. Lo que hiciste un día que no tocaba tampoco cuenta.
 export function cuentas(datos, desde, hasta, hoy) {
-  const total = { posibles: 0, si: 0, no: 0, vacio: 0 };
+  const nueva = () => ({ posibles: 0, si: 0, no: 0, vacio: 0, nose: 0 });
+  const total = nueva();
   const porHabito = new Map();
   const lista = habitosActivos(datos).filter(cuenta);
-  for (const x of lista) porHabito.set(x.id, { posibles: 0, si: 0, no: 0, vacio: 0 });
+  for (const x of lista) porHabito.set(x.id, nueva());
   const fin = hasta < hoy ? hasta : hoy;
   for (let f = desde; f <= fin; f = sumarDias(f, 1)) {
     for (const x of lista) {
       if (!toca(x, f)) continue;
       const c = porHabito.get(x.id);
       const v = estadoDe(datos, x, f) ?? 'vacio';
+      if (v === '?') { c.nose++; total.nose++; continue; }
       c.posibles++; c[v]++;
       total.posibles++; total[v]++;
     }
@@ -278,6 +341,7 @@ export function progresoFase(datos, habito, hoy) {
   for (let f = desde; f <= hoy; f = sumarDias(f, 1)) {
     if (!toca(habito, f)) continue;
     const v = estadoDe(datos, habito, f);
+    if (v === '?') continue;
     if (v === 'si') { racha++; total++; } else if (v === 'no' || f < hoy) racha = 0;
   }
   return { racha, total, faltaRacha: habito.subirRacha ?? SUBIR_RACHA, faltaTotal: habito.subirTotal ?? SUBIR_TOTAL };
@@ -424,6 +488,41 @@ export function resumenPeriodos(datos, hoy, periodos = PERIODOS_RESUMEN) {
   const ayer = sumarDias(hoy, -1);
   return periodos.map((n) => ({ dias: n, desde: sumarDias(hoy, -n), hasta: ayer, ...cuentas(datos, sumarDias(hoy, -n), ayer, hoy) }));
 }
+
+// «Cómo vas» con semáforo (0.99.0, Dan, 12-12-2026): el porcentaje de los últimos N días (sin hoy) frente a los N
+// anteriores. Más de 10 puntos arriba, mejora (verde); más de 10 abajo, empeora (rojo); entre medias, igual (ámbar).
+// Con menos de 3 días posibles antes, no hay con qué comparar.
+export const UMBRAL_TENDENCIA = 10;
+export const MIN_POSIBLES_TENDENCIA = 3;
+export function tendencia(ahora, antes) {
+  if (!ahora?.posibles || !antes || antes.posibles < MIN_POSIBLES_TENDENCIA) return null;
+  const dif = porcentaje(ahora) - porcentaje(antes);
+  return { dif, clave: dif > UMBRAL_TENDENCIA ? 'mejora' : dif < -UMBRAL_TENDENCIA ? 'empeora' : 'igual' };
+}
+export function resumenDias(datos, hoy, n) {
+  const desde = sumarDias(hoy, -n);
+  return {
+    dias: n, desde, hasta: sumarDias(hoy, -1),
+    ahora: cuentas(datos, desde, sumarDias(hoy, -1), hoy),
+    antes: cuentas(datos, sumarDias(hoy, -2 * n), sumarDias(desde, -1), hoy),
+  };
+}
+
+// Hábitos que trae la app (0.99.0), como los ejercicios del catálogo: los enlazados se rellenan solos. `predef` en el
+// hábito dice de cuál viene; los tuyos no lo llevan.
+export const PREDEFINIDOS = [
+  { predef: 'levantarse', nombre: 'Levantarme a mi hora', minimo: 'Al sonar la alarma, fuera de la cama', auto: 'levantarse', bloque: 'construccion' },
+  { predef: 'entreno', nombre: 'Gym', minimo: 'Ponerme la ropa y salir', auto: 'entreno', bloque: 'construccion' },
+  { predef: 'sensacion', nombre: 'Cómo me he levantado', enlace: 'sensacion', bloque: 'mantenimiento' },
+  { predef: 'alcohol', nombre: 'Alcohol', enlace: 'alcohol', bloque: 'mantenimiento' },
+  { predef: 'melatonina', nombre: 'Sin melatonina', enlace: 'melatonina', bloque: 'mantenimiento' },
+  { predef: 'leer', nombre: 'Leer', minimo: 'Una página en papel', bloque: 'construccion' },
+  { predef: 'meditar', nombre: 'Meditar', minimo: '2 minutos', bloque: 'construccion' },
+  { predef: 'luz', nombre: 'Luz exterior al levantarme', minimo: '10 min fuera en la primera hora', bloque: 'construccion' },
+];
+const mismoNombre = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+export const yaTienePredefinido = (datos, p) => habitosActivos(datos).some((x) => x.predef === p.predef
+  || (p.auto && x.auto === p.auto) || (p.enlace && x.enlace === p.enlace) || mismoNombre(x.nombre, p.nombre));
 
 export const BAJAR_DIAS = 14;
 export const BAJAR_POR_DEBAJO = 30;

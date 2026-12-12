@@ -2612,3 +2612,27 @@ details.como-llegas:not([open]) > summary { font-weight: 500; font-size: .92rem;
   text-align: center;
 }
 .pestana-dormida .tarjeta { max-width: 22rem; }
+
+/* Hábitos 0.99.0: «Cómo vas» con barras y semáforo, el «?» (no me acuerdo), lo marcado en días que no tocan y el
+   cuadrante de solo hoy. */
+.habitos-barras { text-align: left; margin: 8px 0; }
+.habitos-barra .texto { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.habitos-barra-cifra { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.habitos-barra-cifra small { font-weight: 600; margin-left: 4px; }
+.habitos-barra.listo .habitos-barra-cifra small { color: var(--bien); }
+.habitos-barra.medio .habitos-barra-cifra small { color: var(--aviso); }
+.habitos-barra.cansado .habitos-barra-cifra small { color: var(--peligro); }
+.habitos-barra.sin-tendencia .relleno { background: var(--texto-suave); opacity: .5; }
+.habitos-como-vas .leyenda { justify-content: center; }
+.habitos-cuadrante td.nose, .habitos-muestra.nose { background: color-mix(in srgb, var(--aviso) 45%, transparent); }
+.habitos-cuadrante td button { text-align: center; line-height: 22px; font-weight: 700; }
+.habitos-muestra.nose { text-align: center; font-size: 9px; line-height: 12px; font-weight: 700; }
+.habitos-cuadrante td.si.no-toca { background: repeating-linear-gradient(45deg, var(--bien) 0 3px, color-mix(in srgb, var(--bien) 55%, var(--superficie)) 3px 5px); }
+.habitos-cuadrante td.no.no-toca { background: repeating-linear-gradient(45deg, var(--mal) 0 3px, color-mix(in srgb, var(--mal) 55%, var(--superficie)) 3px 5px); }
+.habitos-cuadrante td.nose.no-toca,
+.habitos-cuadrante td.estrellas-celda.no-toca { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--aviso) 45%, transparent) 0 3px, transparent 3px 5px); }
+.habitos-cuadrante.solo-hoy table { margin: 0 auto; }
+.habitos-cuadrante.solo-hoy td { width: 44px; min-width: 44px; }
+.habitos-cuadrante.solo-hoy .habitos-col-nombre { min-width: 160px; max-width: 220px; }
+.habitos-predef { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0; text-align: left; }
+.habitos-solo { color: var(--acento); }

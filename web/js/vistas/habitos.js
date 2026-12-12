@@ -1,16 +1,18 @@
 // Pantalla «Hábitos» (#/habitos), desde la 0.92.0.
 // Arriba, una tarjeta con el siguiente hábito del día y tres botones: Sí, No y Luego. Nada más.
-// Debajo, el cuadrante del mes (un hábito por fila, un día por columna) con el porcentaje global delante.
-// Al final, la lista de hábitos para editarla o pegar una entera.
+// Debajo, «Cómo vas» (barras con semáforo) y el cuadrante (hoy, la semana o el mes; un hábito por fila, un día por columna).
+// Al final, la lista de hábitos para editarla, añadir uno de la app o pegar una entera.
 import * as estado from '../estado.js';
 import {
   BLOQUES, DIAS_SEMANA, ENLACES, apuntarHora, horaDe, ordenDelDia, quitarHora, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
   apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde, pausadoHoy, pausar, reanudar,
-  MOTIVOS, apuntarMotivo, elegirFrase, FRASES_NO, listoParaBajar, motivosEntre, resumenPeriodos, BAJAR_DIAS, BAJAR_POR_DEBAJO,
+  MOTIVOS, apuntarMotivo, elegirFrase, FRASES_NO, listoParaBajar, motivosEntre, BAJAR_DIAS, BAJAR_POR_DEBAJO,
   textoDias, tieneFases, toca, valorDe,
+  AUTOS, autoDe, noSeDe, diasSinRellenar, tendencia, resumenDias, PREDEFINIDOS, yaTienePredefinido, UMBRAL_TENDENCIA,
 } from '../habitos.js';
+import { entradaDe } from '../diario.js';
 import { aviso, confirmar, fechaLarga, h, nuevoId } from '../ui.js';
 
 // Lo aparcado con «Luego» y «deshacer» viven en el dispositivo: si cierras la app, lo aparcado vuelve a su sitio.
@@ -36,9 +38,39 @@ function fraseNueva() {
   return FRASES_NO[i];
 }
 let mesElegido = null;  // 'AAAA-MM' del cuadrante
+// El cuadrante se abre solo con hoy (0.99.0, Dan): la semana y el mes, con un botón. Se recuerda mientras la app esté abierta.
+let modoCuadrante = 'hoy';
+let semanaElegida = null; // el lunes de la semana a la vista
+const MODOS_CUADRANTE = { hoy: 'Hoy', semana: 'Semana', mes: 'Mes' };
+// «Cómo vas»: 30 días por defecto y botones rápidos, como en Equilibrio.
+const PERIODOS_RESUMEN = { 7: '7 días', 15: '15 días', 30: '30 días', propio: 'Otro' };
+let periodoResumen = '30';
+let diasResumen = 30;
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
   'noviembre', 'diciembre'];
+const NOMBRES_DIA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+// Para el aviso de Inicio: abre Hábitos con la semana a la vista.
+export function abrirSemanaHabitos() {
+  modoCuadrante = 'semana';
+  semanaElegida = null;
+}
+
+// Aviso de días de esta semana sin rellenar (0.99.0), en Inicio y en Hábitos.
+export function tarjetaSinRellenar(d, { enInicio = false } = {}) {
+  const hoy = diaDeHabitos();
+  const faltan = diasSinRellenar(d, hoy);
+  if (!faltan.length) return null;
+  const nombres = faltan.map(({ fecha }) => `${NOMBRES_DIA[diaSemana(fecha)]} ${Number(fecha.slice(8))}`);
+  const lista = nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0];
+  return h('div', { class: 'tarjeta aviso-tarjeta fila-aviso habitos-sin-rellenar' },
+    h('span', {}, `Hábitos sin rellenar esta semana: ${lista}.`),
+    enInicio
+      ? h('a', { class: 'boton', href: '#/habitos', onclick: abrirSemanaHabitos }, 'Rellenar')
+      : modoCuadrante === 'semana' && !semanaElegida ? ''
+        : h('button', { type: 'button', class: 'boton', onclick: () => { abrirSemanaHabitos(); estado.emitir('vista'); } }, 'Ver la semana'));
+}
 
 export function vistaHabitos(contenedor) {
   const d = estado.datos();
@@ -53,6 +85,7 @@ export function vistaHabitos(contenedor) {
   else if (paraBajar) aviso1 = tarjetaBajar(d, paraBajar, hoy);
   else if (paraMasTarde) aviso1 = tarjetaMasTarde(d, paraMasTarde, hoy);
   contenedor.append(
+    tarjetaSinRellenar(d) ?? '',
     pendienteMotivo ? '' : aviso1,
     pendienteMotivo ? tarjetaMotivo(d, pendienteMotivo) : habitosActivos(d).length ? tarjetaDelDia(d, hoy) : tarjetaPrimeraVez(),
     habitosActivos(d).length ? resumen(d, hoy) : '',
@@ -116,39 +149,65 @@ function tarjetaMotivo(d, p) {
     h('button', { type: 'button', class: 'boton enlace', onclick: () => elegir(null) }, 'Prefiero no decirlo'));
 }
 
-// ---------------------------------------------------------------- cómo vas (7, 15 y 30 días)
+// ---------------------------------------------------------------- cómo vas (barras con semáforo, 0.99.0)
+// Una barra por hábito con su porcentaje de los últimos N días (30 por defecto), coloreada según cómo va frente a los
+// N anteriores: verde mejora, ámbar igual (±10 puntos), rojo empeora; gris si antes no hay con qué comparar.
+const CLASE_TENDENCIA = { mejora: 'listo', igual: 'medio', empeora: 'cansado' };
+const FLECHA = { mejora: '▲', igual: '=', empeora: '▼' };
+
 function resumen(d, hoy) {
-  const periodos = resumenPeriodos(d, hoy);
-  const cifra = (c) => (c?.posibles ? `${porcentaje(c)} %` : '—');
-  const lista = habitosActivos(d).filter(cuenta).filter((x) => periodos.at(-1).porHabito.get(x.id)?.posibles);
-  const orden = [...lista.filter((x) => x.bloque === 'construccion' && !pausadoHoy(x, hoy)),
-    ...lista.filter((x) => x.bloque !== 'construccion' && !pausadoHoy(x, hoy))];
-  const suma = (filtro) => periodos.map((p) => {
-    const t = { posibles: 0, si: 0 };
-    for (const x of orden.filter(filtro)) { const c = p.porHabito.get(x.id); t.posibles += c.posibles; t.si += c.si; }
-    return t;
-  });
-  const construccion = suma((x) => x.bloque === 'construccion');
-  const filas = orden.map((x) => h('tr', {}, h('td', {}, x.nombre),
-    ...periodos.map((p) => h('td', { class: 'num' }, cifra(p.porHabito.get(x.id))))));
-  const desde30 = periodos.at(-1).desde;
-  const motivos = orden.map((x) => {
-    const m = motivosEntre(d, x, desde30, sumarDias(hoy, -1));
-    const claves = Object.keys(m).sort((a, b) => m[b] - m[a]);
-    if (!claves.length) return '';
-    return h('li', {}, h('strong', {}, x.nombre), ': ', claves.map((k) => `${MOTIVOS[k].texto.toLowerCase()} ${m[k]}`).join(', '),
-      h('span', { class: 'suave' }, ` → ${MOTIVOS[claves[0]].arreglo}`));
-  }).filter(Boolean);
-  return h('section', { class: 'tarjeta' },
-    h('h2', {}, 'Cómo vas'),
-    h('table', { class: 'tabla-musculos' },
-      h('thead', {}, h('tr', {}, h('th', {}, ''), ...periodos.map((p) => h('th', { class: 'num' }, `${p.dias} días`)))),
-      h('tbody', {}, ...filas,
-        h('tr', { class: 'habitos-total' }, h('td', {}, h('strong', {}, 'En construcción')),
-          ...construccion.map((c) => h('td', { class: 'num' }, h('strong', {}, cifra(c))))),
-        h('tr', { class: 'habitos-total' }, h('td', {}, 'Todos'), ...periodos.map((p) => h('td', { class: 'num' }, cifra(p.total)))))),
-    h('p', { class: 'suave' }, 'Sin contar hoy. Lo que no apuntaste cuenta como no hecho.'),
-    motivos.length ? h('div', {}, h('h3', {}, 'Por qué no, en 30 días'), h('ul', { class: 'habitos-motivos-lista' }, ...motivos)) : '');
+  const caja = h('section', { class: 'tarjeta habitos-como-vas' });
+  const pintar = () => {
+    const r = resumenDias(d, hoy, diasResumen);
+    const lista = habitosActivos(d).filter(cuenta).filter((x) => !pausadoHoy(x, hoy) && r.ahora.porHabito.get(x.id)?.posibles);
+    const orden = [...lista.filter((x) => x.bloque === 'construccion'), ...lista.filter((x) => x.bloque !== 'construccion')];
+    const suma = (cs, filtro) => {
+      const t = { posibles: 0, si: 0 };
+      for (const x of orden.filter(filtro)) { const c = cs.porHabito.get(x.id); t.posibles += c?.posibles ?? 0; t.si += c?.si ?? 0; }
+      return t;
+    };
+    const barra = (nombre, ahora, antes, { fuerte = false } = {}) => {
+      const pct = porcentaje(ahora) ?? 0;
+      const t = tendencia(ahora, antes);
+      const cambio = t ? ` ${FLECHA[t.clave]} ${t.dif > 0 ? '+' : ''}${t.dif}` : '';
+      return h('div', { class: `barra-media habitos-barra ${t ? CLASE_TENDENCIA[t.clave] : 'sin-tendencia'}`, role: 'img',
+        'aria-label': `${nombre}: ${pct} %${t ? `, ${t.clave} (${t.dif > 0 ? '+' : ''}${t.dif} puntos)` : ''}` },
+      h('span', { class: 'texto' }, fuerte ? h('strong', {}, nombre) : h('span', {}, nombre),
+        h('span', { class: 'habitos-barra-cifra' }, `${pct} %`, h('small', {}, cambio))),
+      h('span', { class: 'carril' }, h('span', { class: 'relleno', style: `width: ${pct}%` })));
+    };
+    const motivos = orden.map((x) => {
+      const m = motivosEntre(d, x, r.desde, r.hasta);
+      const claves = Object.keys(m).sort((a, b) => m[b] - m[a]);
+      if (!claves.length) return '';
+      return h('li', {}, h('strong', {}, x.nombre), ': ', claves.map((k) => `${MOTIVOS[k].texto.toLowerCase()} ${m[k]}`).join(', '),
+        h('span', { class: 'suave' }, ` → ${MOTIVOS[claves[0]].arreglo}`));
+    }).filter(Boolean);
+    const enConstruccion = (x) => x.bloque === 'construccion';
+    caja.replaceChildren(...[
+      h('h2', {}, 'Cómo vas'),
+      h('div', { class: 'fila-marcas compacta centrada' }, Object.entries(PERIODOS_RESUMEN).map(([k, texto]) => h('button', {
+        type: 'button', class: `boton-marca${k === periodoResumen ? ' activo' : ''}`, 'aria-pressed': String(k === periodoResumen),
+        onclick: () => { periodoResumen = k; if (k !== 'propio') diasResumen = Number(k); pintar(); } }, texto))),
+      periodoResumen === 'propio' && h('label', { class: 'periodo-propio' }, 'Últimos',
+        h('input', { type: 'text', inputmode: 'numeric', value: String(diasResumen), 'aria-label': 'Días',
+          onchange: (e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 365) diasResumen = n; pintar(); } }),
+        'días'),
+      orden.length
+        ? h('div', { class: 'habitos-barras' },
+          ...orden.map((x) => barra(x.nombre, r.ahora.porHabito.get(x.id), r.antes.porHabito.get(x.id))),
+          orden.some(enConstruccion) && barra('En construcción', suma(r.ahora, enConstruccion), suma(r.antes, enConstruccion), { fuerte: true }),
+          barra('Todos', suma(r.ahora, () => true), suma(r.antes, () => true), { fuerte: true }))
+        : h('p', { class: 'suave' }, `Sin días con hábitos en los últimos ${diasResumen}.`),
+      h('div', { class: 'leyenda' },
+        [['listo', 'Mejora'], ['medio', `Igual (±${UMBRAL_TENDENCIA})`], ['cansado', 'Empeora']].map(([clase, texto]) =>
+          h('span', { class: 'leyenda-item' }, h('span', { class: `leyenda-color ${clase}` }), texto))),
+      h('p', { class: 'suave' }, `Frente a los ${diasResumen} días anteriores. Sin contar hoy; lo no apuntado cuenta como no hecho y «?», ni como hecho ni como fallo.`),
+      motivos.length && h('div', {}, h('h3', {}, `Por qué no, en ${diasResumen} días`), h('ul', { class: 'habitos-motivos-lista' }, ...motivos)),
+    ].filter(Boolean));
+  };
+  pintar();
+  return caja;
 }
 
 // Varios días seguidos dejándolo para luego: ¿lo pasamos más tarde en el día? No lo mueve solo.
@@ -228,6 +287,7 @@ function tarjetaDelDia(d, hoy) {
     minimoDe(actual) ? h('p', { class: 'habitos-minimo' }, minimoDe(actual)) : '',
     actual.plan ? h('p', { class: 'habitos-plan' }, actual.plan) : '',
     actual.premio ? h('p', { class: 'habitos-premio' }, `Premio: ${actual.premio}`) : '',
+    actual.auto === 'levantarse' ? h('p', { class: 'suave' }, 'Cuando pases la hora del reloj a Sueño, mandará ella.') : '',
     h('div', { class: `habitos-botones${enlace?.opciones?.length === 3 ? ' tres' : ''}` }, ...botones),
     botonDeshacer());
 }
@@ -252,60 +312,92 @@ function tarjetaPrimeraVez() {
 
 // ---------------------------------------------------------------- el cuadrante
 function cuadrante(d, hoy) {
-  const mes = mesElegido ?? hoy.slice(0, 7);
-  const [a, m] = mes.split('-').map(Number);
-  const primero = `${mes}-01`;
-  const nDias = new Date(a, m, 0).getDate();
-  const ultimo = `${mes}-${String(nDias).padStart(2, '0')}`;
   const lista = habitosActivos(d);
-  const { total, porHabito } = cuentas(d, primero, ultimo, hoy);
-  const lunes = sumarDias(hoy, -diaSemana(hoy));
-  const semana = cuentas(d, lunes, sumarDias(lunes, 6), hoy).total;
-
-  const irMes = (n) => {
-    const f = new Date(a, m - 1 + n, 1);
-    mesElegido = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`;
-    estado.emitir('vista');
-  };
   const cifra = (c) => (c.posibles ? `${porcentaje(c)} %` : '—');
   const detalle = (c) => (c.posibles ? `${c.si} de ${c.posibles}` + (c.vacio ? ` · ${c.vacio} sin apuntar` : '') : 'sin días');
+  const lunesHoy = sumarDias(hoy, -diaSemana(hoy));
+  const cambiarModo = (k) => { modoCuadrante = k; semanaElegida = null; mesElegido = null; estado.emitir('vista'); };
 
-  const dias = Array.from({ length: nDias }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
+  // Qué días se ven, el título y cómo se pasa de uno a otro.
+  let dias;
+  let titulo;
+  let navegar = null; // { anterior, siguiente, haySiguiente, etiqueta }
+  let global = '';
+  if (modoCuadrante === 'mes') {
+    const mes = mesElegido ?? hoy.slice(0, 7);
+    const [a, m] = mes.split('-').map(Number);
+    const nDias = new Date(a, m, 0).getDate();
+    dias = Array.from({ length: nDias }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
+    titulo = `${MESES[m - 1].charAt(0).toUpperCase()}${MESES[m - 1].slice(1)} ${a}`;
+    const irMes = (n) => {
+      const f = new Date(a, m - 1 + n, 1);
+      mesElegido = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`;
+      estado.emitir('vista');
+    };
+    navegar = { anterior: () => irMes(-1), siguiente: () => irMes(1), haySiguiente: mes < hoy.slice(0, 7), etiqueta: 'Mes' };
+    const total = cuentas(d, dias[0], dias.at(-1), hoy).total;
+    const semana = cuentas(d, lunesHoy, sumarDias(lunesHoy, 6), hoy).total;
+    global = h('div', { class: 'habitos-global' },
+      h('div', {}, h('strong', {}, cifra(total)), h('span', {}, 'este mes'), h('small', { class: 'suave' }, detalle(total))),
+      mes === hoy.slice(0, 7)
+        ? h('div', {}, h('strong', {}, cifra(semana)), h('span', {}, 'esta semana'), h('small', { class: 'suave' }, detalle(semana)))
+        : '');
+  } else if (modoCuadrante === 'semana') {
+    const lunes = semanaElegida ?? lunesHoy;
+    dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+    const dom = dias[6];
+    titulo = lunes === lunesHoy ? 'Esta semana' : `Del ${Number(lunes.slice(8))}-${lunes.slice(5, 7)} al ${Number(dom.slice(8))}-${dom.slice(5, 7)}`;
+    const irSemana = (n) => { semanaElegida = sumarDias(lunes, 7 * n); estado.emitir('vista'); };
+    navegar = { anterior: () => irSemana(-1), siguiente: () => irSemana(1), haySiguiente: lunes < lunesHoy, etiqueta: 'Semana' };
+    const total = cuentas(d, lunes, dom, hoy).total;
+    global = h('div', { class: 'habitos-global' },
+      h('div', {}, h('strong', {}, cifra(total)), h('span', {}, lunes === lunesHoy ? 'esta semana' : 'esa semana'),
+        h('small', { class: 'suave' }, detalle(total))));
+  } else {
+    dias = [hoy];
+    titulo = 'Hoy';
+  }
+  const conPie = modoCuadrante !== 'hoy';
+  const { porHabito } = cuentas(d, dias[0], dias.at(-1), hoy);
+
   const cabecera = h('tr', {}, h('th', { class: 'habitos-col-nombre' }, ''),
     ...dias.map((f) => h('th', { class: f === hoy ? 'hoy' : '' },
       h('span', {}, String(Number(f.slice(8)))), h('small', {}, DIAS_SEMANA[diaSemana(f)]))),
-    h('th', {}, '%'));
+    conPie && h('th', {}, '%'));
   const filas = lista.map((x) => {
     const c = porHabito.get(x.id);
-    // Las estrellas no tienen porcentaje: al final va su media del mes.
+    // Las estrellas no tienen porcentaje: al final va su media.
     let pie = c?.posibles ? String(porcentaje(c)) : '—';
     if (esEstrellas(x)) {
-      const media = mediaEstrellas(d, x, primero, ultimo, hoy);
+      const media = mediaEstrellas(d, x, dias[0], dias.at(-1), hoy);
       pie = media ? `${String(Math.round(media * 10) / 10).replace('.', ',')}★` : '—';
     }
     return h('tr', { class: pausadoHoy(x, hoy) ? 'habitos-pausado' : '' }, h('th', { class: 'habitos-col-nombre' }, x.nombre,
       tieneFases(x) ? h('small', { class: 'habitos-fase' }, ` F${faseActual(x) + 1}`) : '',
       pausadoHoy(x, hoy) ? h('small', { class: 'habitos-fase' }, ' · en pausa') : ''),
       ...dias.map((f) => celda(d, x, f, hoy)),
-      h('td', { class: 'habitos-pct' }, pie));
+      conPie && h('td', { class: 'habitos-pct' }, pie));
   });
 
-  return h('section', { class: 'tarjeta centrado' },
+  return h('section', { class: 'tarjeta centrado habitos-cuadrante-tarjeta' },
+    h('div', { class: 'fila-marcas compacta centrada', role: 'group', 'aria-label': 'Qué días ver' },
+      Object.entries(MODOS_CUADRANTE).map(([k, texto]) => h('button', { type: 'button',
+        class: `boton-marca${k === modoCuadrante ? ' activo' : ''}`, 'aria-pressed': String(k === modoCuadrante),
+        onclick: () => cambiarModo(k) }, texto))),
     h('div', { class: 'fila-botones habitos-mes' },
-      h('button', { type: 'button', class: 'boton secundario', 'aria-label': 'Mes anterior', onclick: () => irMes(-1) }, '‹'),
-      h('h2', {}, `${MESES[m - 1].charAt(0).toUpperCase()}${MESES[m - 1].slice(1)} ${a}`),
-      h('button', { type: 'button', class: 'boton secundario', 'aria-label': 'Mes siguiente', disabled: mes >= hoy.slice(0, 7),
-        onclick: () => irMes(1) }, '›')),
-    h('div', { class: 'habitos-global' },
-      h('div', {}, h('strong', {}, cifra(total)), h('span', {}, 'este mes'), h('small', { class: 'suave' }, detalle(total))),
-      mes === hoy.slice(0, 7)
-        ? h('div', {}, h('strong', {}, cifra(semana)), h('span', {}, 'esta semana'), h('small', { class: 'suave' }, detalle(semana)))
-        : ''),
-    desplazadoAHoy(h('div', { class: 'habitos-cuadrante' }, h('table', {}, h('thead', {}, cabecera), h('tbody', {}, ...filas)))),
+      navegar && h('button', { type: 'button', class: 'boton secundario', 'aria-label': `${navegar.etiqueta} anterior`, onclick: navegar.anterior }, '‹'),
+      h('h2', {}, titulo),
+      navegar && h('button', { type: 'button', class: 'boton secundario', 'aria-label': `${navegar.etiqueta} siguiente`,
+        disabled: !navegar.haySiguiente, onclick: navegar.siguiente }, '›')),
+    global,
+    desplazadoAHoy(h('div', { class: `habitos-cuadrante${modoCuadrante === 'hoy' ? ' solo-hoy' : ''}` },
+      h('table', {}, h('thead', {}, cabecera), h('tbody', {}, ...filas)))),
     h('p', { class: 'suave habitos-leyenda' },
       h('span', { class: 'habitos-muestra si' }), ' sí  ', h('span', { class: 'habitos-muestra no' }), ' no  ',
+      h('span', { class: 'habitos-muestra nose' }, '?'), ' no me acuerdo  ',
       h('span', { class: 'habitos-muestra vacio' }), ' sin apuntar  ', h('span', { class: 'habitos-muestra no-toca' }), ' no toca'),
-    h('p', { class: 'suave' }, 'Toca una casilla para corregirla: sí, no, sin apuntar.'));
+    h('p', { class: 'suave' }, 'Toca una casilla para cambiarla: sí, no, sin apuntar y, en días pasados, «?» si no te acuerdas. '
+      + 'También en los días que no tocan.'));
 }
 
 // En el móvil no cabe el mes entero: el cuadrante se abre con hoy a la vista, a la derecha.
@@ -321,28 +413,44 @@ function desplazadoAHoy(caja) {
 
 function celda(d, x, f, hoy) {
   if (f > hoy) return h('td', { class: 'futuro' });
-  if (!toca(x, f)) return h('td', { class: 'no-toca' });
+  // Los días que no tocan (o en pausa) siguen rayados, pero se pueden marcar si lo hiciste igual (Dan, 12-12-2026).
+  // Lo marcado esos días no entra en el porcentaje.
+  const rayado = toca(x, f) ? '' : ' no-toca';
   const valor = valorDe(d, x, f);
+  const noSe = valor == null && noSeDe(d, f, x.id);
   // Al tocar, el valor siguiente de la vuelta: sí, no, sin apuntar; en el alcohol, sus tres respuestas; en las
-  // estrellas, de 1 a 5 y vacío.
+  // estrellas, de 1 a 5. En días pasados, además «?» (no me acuerdo), que en las tarjetas no sale.
   const enlace = ENLACES[x.enlace];
   let vuelta = [null, 'si', 'no'];
   if (enlace?.estrellas) vuelta = [null, 1, 2, 3, 4, 5];
   else if (enlace) vuelta = [null, ...enlace.opciones.map(([k]) => k)];
-  const siguiente = vuelta[(vuelta.indexOf(valor ?? null) + 1) % vuelta.length];
-  const tocar = () => estado.cambiar((y) => responder(y, f, x.id, siguiente));
+  if (f < hoy) vuelta.push('?');
+  const actual = noSe ? '?' : valor ?? null;
+  const siguiente = vuelta[(vuelta.indexOf(actual) + 1) % vuelta.length];
+  const auto = autoDe(d, x, f);
+  const tocar = () => {
+    // Lo que sale solo de otros datos no se cambia aquí: se cambia el dato.
+    if (auto && x.auto === 'levantarse') {
+      return aviso(`Sale de tu hora de levantarte (${entradaDe(d, f)?.levantado}). Si está mal, cámbiala en Sueño.`);
+    }
+    if (auto && x.auto === 'entreno') return aviso('Ese día terminaste un entrenamiento en la app: cuenta como sí.');
+    return estado.cambiar((y) => responder(y, f, x.id, siguiente));
+  };
   if (enlace?.estrellas) {
-    return h('td', { class: valor ? 'estrellas-celda' : 'vacio' },
-      h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${valor ? `${valor} de 5` : 'sin apuntar'}`, onclick: tocar },
-        valor ? String(valor) : ''));
+    const clase = valor ? 'estrellas-celda' : noSe ? 'nose' : rayado ? '' : 'vacio';
+    return h('td', { class: `${clase}${rayado}` },
+      h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${valor ? `${valor} de 5` : noSe ? 'no me acuerdo' : 'sin apuntar'}`,
+        onclick: tocar }, valor ? String(valor) : noSe ? '?' : ''));
   }
   const v = estadoDe(d, x, f);
-  let texto = v === 'si' ? 'sí' : v === 'no' ? 'no' : 'sin apuntar';
+  let texto = v === 'si' ? 'sí' : v === 'no' ? 'no' : v === '?' ? 'no me acuerdo' : 'sin apuntar';
   const hora = horaDe(d, f, x.id);
-  if (hora && v) texto += ` a las ${hora.slice(11, 16)}`;
+  if (hora && (v === 'si' || v === 'no')) texto += ` a las ${hora.slice(11, 16)}`;
   if (enlace && valor) texto = Object.fromEntries(enlace.opciones)[valor] ?? texto;
-  return h('td', { class: v ?? 'vacio' },
-    h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${texto}`, onclick: tocar }));
+  if (auto) texto += ' (sale solo)';
+  const clase = v === 'si' ? 'si' : v === 'no' ? 'no' : v === '?' ? 'nose' : rayado ? '' : 'vacio';
+  return h('td', { class: `${clase}${rayado}${auto ? ' auto' : ''}` },
+    h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${texto}`, onclick: tocar }, v === '?' ? '?' : ''));
 }
 
 // ---------------------------------------------------------------- las fases de un hábito
@@ -388,6 +496,7 @@ function editor(d, hoy) {
   const fichas = lista.map((x, i) => h('details', { class: 'explicacion habitos-ficha' },
     h('summary', {}, x.nombre, h('small', { class: 'suave' }, ` · ${pausadoHoy(x, hoy) ? 'en pausa' : textoDias(x.dias)}`)),
     x.enlace ? h('p', { class: 'nota' }, 'Va con el diario del sueño: se guarda en el día en que te levantas.') : '',
+    AUTOS[x.auto] ? h('p', { class: 'nota' }, AUTOS[x.auto]) : '',
     h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Nombre'),
       h('input', { type: 'text', value: x.nombre, oninput: (e) => cambiar(x.id, (z) => { z.nombre = e.target.value; }, { tecleo: true }),
         onchange: () => estado.emitir('vista') })),
@@ -431,9 +540,12 @@ function editor(d, hoy) {
     for (const n of nuevos) {
       y.habitos.push({ id: nuevoId('hab'), nombre: n.nombre, minimo: n.minimo ?? '', dias: n.dias ?? [...TODOS_LOS_DIAS],
         bloque: n.bloque ?? 'mantenimiento', orden: orden++, desde: hoy,
-        ...(n.fases ? { fases: n.fases, fase: 0, faseDesde: hoy } : {}) });
+        ...(n.fases ? { fases: n.fases, fase: 0, faseDesde: hoy } : {}),
+        ...(n.predef ? { predef: n.predef } : {}), ...(n.auto ? { auto: n.auto } : {}), ...(n.enlace ? { enlace: n.enlace } : {}) });
     }
   });
+  // Los de la app, como los ejercicios del catálogo (0.99.0): solo los que aún no tienes.
+  const deLaApp = PREDEFINIDOS.filter((p) => !yaTienePredefinido(d, p));
   const nombreNuevo = h('input', { type: 'text', placeholder: 'Nombre del hábito', 'aria-label': 'Nombre del hábito nuevo' });
   const pegado = h('textarea', { rows: '6', 'aria-label': 'Lista de hábitos',
     placeholder: 'Meditar | 2 min al despertar | todos | construcción\nGym | Ir, aunque sea corto | V-L | construcción\nPuntualidad | | todos | mantenimiento' });
@@ -441,6 +553,13 @@ function editor(d, hoy) {
   return h('details', { class: 'tarjeta formulario apartado' },
     h('summary', {}, `Mis hábitos (${lista.length})`),
     ...fichas,
+    deLaApp.length ? h('details', { class: 'explicacion' }, h('summary', {}, `Añadir uno de la app (${deLaApp.length})`),
+      h('p', { class: 'suave' }, 'Los que dicen «se rellena solo» se marcan con lo que ya apuntas en la app (Sueño o los entrenamientos).'),
+      ...deLaApp.map((p) => h('div', { class: 'habitos-predef' },
+        h('span', {}, h('strong', {}, p.nombre), p.minimo ? h('small', { class: 'suave' }, ` · ${p.minimo}`) : '',
+          p.auto || p.enlace ? h('small', { class: 'habitos-solo' }, ' · se rellena solo') : ''),
+        h('button', { type: 'button', class: 'boton secundario', onclick: () => { anadir([p]); aviso(`Añadido «${p.nombre}»`); } }, 'Añadir')))) : '',
+    h('p', { class: 'suave' }, 'O uno tuyo:'),
     h('div', { class: 'fila-campos' }, nombreNuevo,
       h('button', { type: 'button', class: 'boton', onclick: () => {
         const nombre = nombreNuevo.value.trim();

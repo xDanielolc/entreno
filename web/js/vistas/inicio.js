@@ -21,6 +21,7 @@ import { tarjetaPlanSueno } from './plan-sueno.js';
 import { tarjetaBajon } from './bajon.js';
 import { tarjetaRecordsHoy } from './records.js';
 import { tarjetaRetos } from './cifras.js';
+import { tarjetaSinRellenar } from './habitos.js';
 
 // Lo que ya enseña el muñeco de Cuerpo (series por músculo) no se repite aquí.
 const YA_SE_VE = new Set(['volumen-bajo', 'volumen-bien']);
@@ -221,6 +222,8 @@ export function vistaInicio(contenedor) {
     h('div', { class: 'saludo-hoy' },
       h('h1', {}, saludo(d.perfil.nombre)),
       h('p', { class: 'suave' }, fechaDeHoy())),
+    // Días de esta semana con hábitos sin rellenar (0.99.0, Dan, 12-12-2026).
+    tarjetaSinRellenar(d, { enInicio: true }),
 
     enCurso?.tutorial
       ? h('section', { class: 'tarjeta' },
