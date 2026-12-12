@@ -1,7 +1,7 @@
 import * as estado from '../estado.js';
 import { sedeInicial } from '../sedes.js';
 import { anadir, ayuda, campoHora, fechaLarga, h, hoyISO, modal, nuevoId, selector, horario } from '../ui.js';
-import { DIAS_SEMANA_OBJETIVO_POR_DEFECTO } from '../esquema.js';
+import { DIAS_SEMANA_OBJETIVO_POR_DEFECTO, cuentaOpcionales, textoOpcionales } from '../esquema.js';
 import { TIPOS_EJERCICIO, normalizar, tipoDeEjercicio } from '../catalogo.js';
 import { MUSCULOS, ORDEN_MUSCULOS } from '../musculos.js';
 import { tiraInferior } from './tira.js';
@@ -44,6 +44,8 @@ export function resumenSesion(datos, sesion, { breve = false } = {}) {
       sesion.estado === 'en-curso' && h('span', { class: 'etiqueta' }, 'En curso'),
       h('div', {}, titulo),
       horario(sesion) && h('div', { class: 'suave' }, horario(sesion)),
+      // Para ver con el tiempo si los opcionales se hacen o se saltan siempre.
+      cuentaOpcionales(sesion) && h('div', { class: 'suave' }, textoOpcionales(cuentaOpcionales(sesion))),
       !breve && h('div', { class: 'suave' }, nombres.length ? nombres.join(', ') : 'Sin ejercicios')),
     h('span', { class: 'contador' }, `${series} ${series === 1 ? 'serie' : 'series'}`));
 }

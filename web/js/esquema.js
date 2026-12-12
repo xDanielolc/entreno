@@ -5,7 +5,7 @@
 // y se añade una función a MIGRACIONES que convierta de la versión anterior
 // a la nueva. Nunca se modifica una migración ya publicada.
 
-export const VERSION_ACTUAL = 44;
+export const VERSION_ACTUAL = 45;
 
 export const TIPOS_CARGA = {
   peso:         { etiqueta: 'Peso',            unidad: 'kg', descripcion: 'Kilos de barra, mancuernas o máquina' },
@@ -816,7 +816,23 @@ const MIGRACIONES = {
     datos.version = 44;
     return datos;
   },
+  // v45: en cada ejercicio de una sesión, `opcional` (opcional, booleano: venía marcado como opcional en el día de la
+  // rutina) y `saltado` (opcional, booleano: lo saltaste con «Saltar»). No hay nada que convertir.
+  44: (datos) => {
+    datos.version = 45;
+    return datos;
+  },
 };
+
+// Los ejercicios opcionales de una sesión: cuántos había y cuántos se hicieron (con alguna serie hecha). Para el
+// historial («2 de 3 opcionales»). Sin opcionales, null.
+export function cuentaOpcionales(sesion) {
+  const opcionales = (sesion?.ejercicios ?? []).filter((x) => x.opcional);
+  if (!opcionales.length) return null;
+  return { total: opcionales.length, hechos: opcionales.filter((x) => (x.series ?? []).some((s) => s.hecha)).length };
+}
+
+export const textoOpcionales = (c) => c && `${c.hechos} de ${c.total} ${c.total === 1 ? 'opcional' : 'opcionales'}`;
 
 // Las series de trabajo de cada día de `rutina` que aún no se han hecho nunca se enlazan (`sigueA`) con la serie del
 // mismo puesto (1.ª, 2.ª… de trabajo de ese ejercicio) el último día terminado de ese día de la rutina, si llevaba la

@@ -173,10 +173,11 @@ function planesRapidos(datos, ej, forma) {
 // formas viejas (las de la rutina pegada: normal, fuerza, ultima-drop…).
 export function completarForma(forma, ej) {
   const f = { ...forma };
-  const viejo = { normal: 'trabajo', fuerza: 'trabajo', 'ultima-drop': 'trabajo' };
+  const viejo = { normal: 'trabajo', fuerza: 'trabajo', 'ultima-drop': 'trabajo', 'ultima-mio': 'trabajo' };
   if (viejo[f.tipo]) {
     if (f.tipo === 'fuerza') f.recamara ??= 2;
     if (f.tipo === 'ultima-drop') f.forma = 'descendente';
+    if (f.tipo === 'ultima-mio') f.forma = 'miorrepeticiones';
     f.tipo = 'trabajo';
   }
   if (f.recamaraMin != null) f.recamara ??= f.recamaraMin;

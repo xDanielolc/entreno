@@ -28,7 +28,7 @@ import {
 import { anadir, aviso, nuevoId, confirmar, deslizarParaConfirmar, fechaLarga, h, formatearTiempo, horario, leerNumero } from '../ui.js';
 import { DESCANSO_ESTIRAMIENTOS_POR_DEFECTO, arrancarDescanso, arrancarRespiracion, barraDescanso, descansoDeTramo, preguntaAvisos, saltarDescanso } from './descanso.js';
 import { cuentaParaFatiga, tipoDeEjercicio } from '../catalogo.js';
-import { ASISTENCIAS, ESCALA_MANO, PROGRAMAS, TECNICAS_ESTIRAMIENTO, extraDeSerie, medidasDe, unidadMedida } from '../esquema.js';
+import { ASISTENCIAS, ESCALA_MANO, PROGRAMAS, TECNICAS_ESTIRAMIENTO, cuentaOpcionales, extraDeSerie, medidasDe, textoOpcionales, unidadMedida } from '../esquema.js';
 import { MEDIDAS, medidaApuntada, medidaDe } from '../medidas-estiramiento.js';
 import { ORDEN_MUSCULOS, nombreMusculo } from '../musculos.js';
 import { ESCALA_RECUPERACION, factorPersonal, puntuacionSentida, recuperacionPorMusculo } from '../recuperacion.js';
@@ -271,15 +271,18 @@ export function vistaSesion(contenedor, { id }) {
   function barraEntreno() {
     const n = sesion.ejercicios.length;
     const ultimo = posicion == null || posicion >= n - 1;
-    const todoHecho = sesion.ejercicios.length > 0 && sesion.ejercicios.every((x) => x.series.every((s) => s.hecha));
+    // Los opcionales (al final) no hacen falta para terminar: «Desliza para terminar» sale ya en el último obligatorio.
+    const ultimoObligatorio = sesion.ejercicios.findLastIndex((x) => !x.opcional);
+    const enOpcionales = posicion != null && posicion > ultimoObligatorio;
+    const todoHecho = sesion.ejercicios.length > 0 && sesion.ejercicios.every((x) => x.opcional || x.series.every((s) => s.hecha));
     const mas = h('button', { type: 'button', class: 'boton secundario barra-mas', 'aria-label': 'Más opciones', onclick: masOpciones }, '⋯');
     const botonTerminar = h('button', { type: 'button', class: 'boton grande barra-terminar', onclick: terminar }, 'Terminar entrenamiento');
     if (movil) {
       return h('div', { class: 'barra-entreno' },
         h('div', { class: 'barra-entreno-fila' },
           h('button', { type: 'button', class: 'boton secundario barra-anadir', onclick: elegirEjercicio }, '+ Añadir ejercicio'), mas),
-        ((ultimo && (!unaSerie || !sesion.ejercicios[posicion] || indiceSerie(sesion.ejercicios[posicion]) >= trabajoDe(sesion.ejercicios[posicion]).length - 1))
-          || todoHecho) && deslizarParaTerminar());
+        (((ultimo || posicion === ultimoObligatorio) && (!unaSerie || !sesion.ejercicios[posicion] || indiceSerie(sesion.ejercicios[posicion]) >= trabajoDe(sesion.ejercicios[posicion]).length - 1))
+          || enOpcionales || todoHecho) && deslizarParaTerminar());
     }
     if (posicion == null) {
       return h('div', { class: 'barra-entreno' }, h('div', { class: 'barra-entreno-fila' }, botonTerminar, mas));
@@ -367,7 +370,7 @@ export function vistaSesion(contenedor, { id }) {
   function puntosEjercicios() {
     return h('div', { class: 'puntos-ejercicios', role: 'tablist', 'aria-label': 'Ejercicios' },
       sesion.ejercicios.map((x, k) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === posicion),
-        'aria-label': ejercicioDe(x.ejercicioId)?.nombre ?? `Ejercicio ${k + 1}`, class: `${k === posicion ? 'activo' : ''}${x.series.length && x.series.every((s) => s.hecha) ? ' hecho' : ''}`,
+        'aria-label': ejercicioDe(x.ejercicioId)?.nombre ?? `Ejercicio ${k + 1}`, class: `${k === posicion ? 'activo' : ''}${x.series.length && x.series.every((s) => s.hecha) ? ' hecho' : ''}${x.opcional ? ' opcional' : ''}${x.saltado ? ' saltado' : ''}`,
         onclick: () => { irA(k); window.scrollTo(0, 0); } })));
   }
 
@@ -654,19 +657,28 @@ export function vistaSesion(contenedor, { id }) {
     const compacta = grande && enCurso && movil;
     const fotoPequena = () => { const img = fotoViva(foto.archivo); img.className = 'miniatura'; return img; };
     const fotoGrande = () => { const img = fotoViva(foto.archivo); img.className = ''; return img; };
-    const tarjeta = h('article', { class: `tarjeta ejercicio-sesion ${modo === 'serie' ? 'de-una-en-una' : ''}${grande ? ' una' : ''}`, 'data-entrada': indice },
+    // Opcional (marcado así en la rutina): va al final, algo más tenue mientras no lo empiezas, y se puede saltar.
+    const opcional = Boolean(entrada.opcional);
+    const empezado = entrada.series.some((x) => x.hecha);
+    const saltado = opcional && entrada.saltado && !empezado;
+    const tarjeta = h('article', { class: `tarjeta ejercicio-sesion ${modo === 'serie' ? 'de-una-en-una' : ''}${grande ? ' una' : ''}${opcional ? ' opcional' : ''}${opcional && !empezado ? ' tenue' : ''}`, 'data-entrada': indice },
       grande && !compacta && foto && h('button', { type: 'button', class: 'foto-ejercicio', 'aria-label': `Cómo vas en ${ej.nombre}`, onclick: () => verProgreso(ej) },
         fotoGrande()),
       grande && foto && enCurso && algoHecho && d.perfil.tutoriales?.vistos?.['sesion-datos'] && pista('foto-estadisticas', 'Toca el dibujo del ejercicio para ver cómo vas: tus récords y la gráfica.'),
       h('div', { class: 'cabecera-tarjeta' },
         (!grande || compacta) && foto && h('button', { type: 'button', class: 'miniatura-boton', 'aria-label': `Cómo vas en ${ej.nombre}`, onclick: () => verProgreso(ej) },
           compacta ? fotoPequena() : h('img', { class: 'miniatura', src: foto.archivo, alt: '', loading: 'lazy' })),
-        h('h2', { class: 'crece' }, ej.nombre),
+        h('h2', { class: 'crece' }, ej.nombre, opcional && h('span', { class: 'etiqueta etiqueta-opcional' }, 'Opcional')),
         // Las notas de la rutina para este ejercicio (cómo se hace, descansos), en un «?».
         itemDeRutina(ej.id)?.nota && ayuda(`${ej.nombre}: cómo se hace hoy`, itemDeRutina(ej.id).nota.split(/;\s*/).map((x) => x.charAt(0).toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? '' : '.'))),
         h('button', { class: 'boton-icono', 'aria-label': `Quitar ${ej.nombre}`,
           onclick: () => quitarEjercicio(indice, ej) }, icono('cerrar'))),
 
+      saltado && [h('p', { class: 'nota centrado' }, 'Saltado hoy. No hace falta para terminar.'),
+        h('div', { class: 'fila-botones' }, h('button', { type: 'button', class: 'boton secundario', onclick: () => marcarSaltado(indice, ej, false) }, 'Hacerlo'))],
+      enCurso && opcional && !empezado && !saltado && h('div', { class: 'fila-botones fila-saltar' },
+        h('button', { type: 'button', class: 'boton secundario', onclick: () => marcarSaltado(indice, ej, true) }, 'Saltar')),
+      !saltado && [
       ej.notas && h('p', { class: 'nota' }, ej.notas),
       enCurso && avisoRecuperacion(ej),
 
@@ -692,8 +704,8 @@ export function vistaSesion(contenedor, { id }) {
       vacia && h('p', { class: 'nota centrado sin-series' }, 'Este ejercicio no tiene series. Añade una suelta o prográmalas (con su progresión).'),
       h('div', { class: 'fila-botones fila-mas-series' },
         h('button', { class: 'boton secundario', onclick: () => anadirSerie(indice, ej, entrada) }, vacia ? '+ Serie suelta' : '+ Otra serie'),
-        enCurso && h('button', { class: `boton ${vacia ? '' : 'secundario'}`, onclick: () => asistenteEnEntreno(indice, ej) }, 'Programar series')));
-    if (enCurso) setTimeout(() => reajustarDebajo(ej, indice), 0);
+        enCurso && h('button', { class: `boton ${vacia ? '' : 'secundario'}`, onclick: () => asistenteEnEntreno(indice, ej) }, 'Programar series'))]);
+    if (enCurso && !saltado) setTimeout(() => reajustarDebajo(ej, indice), 0);
     return grande && enCurso && movil ? deslizable(tarjeta) : tarjeta;
   }
 
@@ -1561,7 +1573,7 @@ export function vistaSesion(contenedor, { id }) {
     if (!enCurso || d.perfil.avisosEntreno?.saltos === false) return null;
     const hasta = posicion ?? sesion.ejercicios.findLastIndex((e) => e.series.some((x) => x.hecha));
     const saltados = sesion.ejercicios.slice(0, Math.max(0, hasta))
-      .filter((e) => e.series.length && !e.series.some((x) => x.hecha) && !saltosCerrados.has(`${id}:${e.ejercicioId}`));
+      .filter((e) => !e.opcional && e.series.length && !e.series.some((x) => x.hecha) && !saltosCerrados.has(`${id}:${e.ejercicioId}`));
     if (!saltados.length) return null;
     const nombres = saltados.map((e) => ejercicioDe(e.ejercicioId)?.nombre ?? 'un ejercicio');
     const caja = h('div', { class: 'aviso-serie aviso-saltos' },
@@ -2518,7 +2530,11 @@ export function vistaSesion(contenedor, { id }) {
   function listoParaTerminar() {
     const s = estado.datos().sesiones.find((x) => x.id === id);
     const ejercicios = s?.ejercicios ?? [];
-    return ejercicios.length > 0 && (ejercicios.at(-1).series.at(-1)?.hecha || ejercicios.every((e) => e.series.every((x) => x.hecha)));
+    // Los opcionales no cuentan: basta con la última serie del último obligatorio (o con todo lo obligatorio hecho).
+    const obligatorios = ejercicios.filter((e) => !e.opcional);
+    return ejercicios.length > 0 && (ejercicios.at(-1).series.at(-1)?.hecha
+      || (obligatorios.length ? obligatorios.at(-1).series.at(-1)?.hecha : true)
+      || obligatorios.every((e) => e.series.every((x) => x.hecha)));
   }
 
   function marcarHecha(input, serie, ej) {
@@ -2574,6 +2590,19 @@ export function vistaSesion(contenedor, { id }) {
     cambiarSesion((s) => { [quitada] = s.ejercicios[i].series.splice(j, 1); });
     aviso('Serie borrada', { accion: { texto: 'Deshacer',
       fn: () => cambiarSesion((s) => { s.ejercicios[i]?.series.splice(j, 0, quitada); }) } });
+  }
+
+  // «Saltar» un opcional: se queda en el entreno (cuenta como opcional no hecho en el historial) y se pasa al siguiente.
+  function marcarSaltado(i, ej, valor) {
+    cambiarSesion((s) => {
+      const e = s.ejercicios[i];
+      if (!e) return;
+      if (valor) e.saltado = true; else delete e.saltado;
+    });
+    if (!valor) return;
+    aviso(`${ej.nombre}: saltado`, { accion: { texto: 'Deshacer', fn: () => marcarSaltado(i, ej, false) } });
+    const siguiente = sesion.ejercicios.findIndex((x, k) => k > i && !x.saltado);
+    if (posicion === i && siguiente >= 0) { irA(siguiente); window.scrollTo(0, 0); }
   }
 
   function quitarEjercicio(i, ej) {
@@ -2713,17 +2742,17 @@ function resumenDelDia(contenedor, d, sesion) {
     sesion.borrada && h('p', { class: 'tarjeta aviso-tarjeta' }, 'Este entrenamiento está en la papelera: no cuenta para tu progresión.'),
     h('h1', {}, fechaLarga(sesion.fecha)),
     h('p', { class: 'suave' }, [nombreDelDia(d, sesion), sesion.sedeId && nombreSede(d, sesion.sedeId),
-      `${series} ${series === 1 ? 'serie' : 'series'}`, horario(sesion) ?? (duracion && `${duracion} min`)].filter(Boolean).join(' · ')),
+      `${series} ${series === 1 ? 'serie' : 'series'}`, textoOpcionales(cuentaOpcionales(sesion)), horario(sesion) ?? (duracion && `${duracion} min`)].filter(Boolean).join(' · ')),
     sesion.ejercicios.map((entrada) => {
       const ej = d.ejercicios.find((e) => e.id === entrada.ejercicioId);
       const hechas = entrada.series.filter((s) => s.hecha);
       return h('section', { class: 'tarjeta resumen-ejercicio' },
-        h('h2', {}, ej?.nombre ?? 'Ejercicio borrado'),
+        h('h2', {}, ej?.nombre ?? 'Ejercicio borrado', entrada.opcional && h('span', { class: 'etiqueta etiqueta-opcional' }, 'Opcional')),
         hechas.length && ej
           ? h('ol', { class: 'series-resumen' }, hechas.map((s) => h('li', {}, textoSerie(ej, s),
             s.tipo === 'calentamiento' && h('small', { class: 'suave' }, ' · calentamiento'),
             s.nota && h('small', { class: 'bloque suave' }, `«${s.nota}»`))))
-          : h('p', { class: 'suave' }, 'Sin series apuntadas'),
+          : h('p', { class: 'suave' }, entrada.opcional ? 'No lo hiciste' : 'Sin series apuntadas'),
         entrada.nota && h('p', { class: 'nota' }, entrada.nota));
     }),
     sesion.notas && h('p', { class: 'tarjeta nota' }, sesion.notas),

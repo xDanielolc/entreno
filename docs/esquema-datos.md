@@ -502,6 +502,10 @@ El paso 3 no es opcional. Es la red de seguridad.
   fecha para que dos dispositivos escriban en el mismo registro y la fusión junte las respuestas una a una.
   Las dos listas están en `COLECCIONES` de `fusion.js`. El día de los hábitos cambia a las 5:00
   (`HORA_CAMBIO_DIA` en `habitos.js`).
+- **v45 (0.100.0).** En cada ejercicio de una sesión (`sesiones[].ejercicios[]`), dos campos opcionales: `opcional`
+  (booleano; se copia de `item.opcional` del día de la rutina al empezar) y `saltado` (booleano; lo saltaste con
+  «Saltar»). Los opcionales van al final del entreno y no hacen falta para terminarlo; el historial cuenta cuántos se
+  hicieron (`cuentaOpcionales` en esquema.js).
 - **v44 (0.95.2).** `registroHabitos[].luego` (opcional, `{ [idHabito]: veces }`): cada «Luego» suma uno ese día; no
   cuenta como sí ni como no. Con 3 días seguidos (de los que tocaba) con «Luego», la app propone pasar el hábito al
   final del día (`sugerirMasTarde`, `pasarMasTarde`); `habito.masTardeAvisado` ('AAAA-MM-DD') guarda el último aviso

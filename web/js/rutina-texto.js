@@ -61,6 +61,7 @@ function analizarPieza(texto, tipoTexto = '', comoTexto = '') {
   if (/bilbo/.test(t)) forma.tipo = 'bilbo';
   else if (/maxim/.test(t)) { forma.tipo = 'maxima'; forma.de ??= 1; forma.a ??= 2; }
   else if (/drop|descend/.test(t)) forma.tipo = 'ultima-drop';
+  else if (/mio ?r?rep|myo/.test(t)) forma.tipo = 'ultima-mio';
   else if (/ascend|piramid/.test(t)) forma.forma = 'ascendente';
   else if (/calent/.test(t)) forma.tipo = 'calentamiento';
   else if (/fuerza/.test(t)) forma.tipo = 'fuerza';
@@ -105,10 +106,11 @@ function analizarSeries(seriesTexto, tipoTexto = '', comoTexto = '') {
     const como = comos.length === piezas.length ? comos[i] : comos.join(' ');
     const forma = analizarPieza(pieza, tipo, como);
     if (forma) formas.push(forma);
-    else if (formas.length && /drop|descend|maxim|fuerza|recamara|calent/i.test(pieza)) {
+    else if (formas.length && /drop|descend|mio ?r?rep|myo|maxim|fuerza|recamara|calent/i.test(pieza)) {
       // «2 × 8-12, serie descendente en la última»: la palabra va con la pieza anterior.
       const ultima = formas.at(-1);
       if (/drop|descend/i.test(pieza)) ultima.tipo = 'ultima-drop';
+      else if (/mio ?r?rep|myo/i.test(pieza)) ultima.tipo = 'ultima-mio';
       else if (/maxim/i.test(pieza)) ultima.tipo = 'maxima';
       else if (/fuerza|recamara/i.test(pieza)) ultima.tipo = 'fuerza';
       else if (/calent/i.test(pieza)) ultima.tipo = 'calentamiento';
@@ -167,6 +169,9 @@ export function analizarRutina(texto) {
     const avisos2 = [];
     const resto = conParentesis.replace(/\(([^)]*)\)/g, (_, dentro) => {
       if (/^\s*(opcional|superserie)\s*$/i.test(dentro)) return ` ${dentro} `;
+      // «(opcional; con el brazo estirado)»: la marca y, lo demás, nota.
+      const marca = dentro.match(/^\s*(opcional|superserie)\s*[;,.:]\s*(.*)$/i);
+      if (marca) { if (marca[2].trim()) notas.push(marca[2].trim()); return ` ${marca[1]} `; }
       if (/^\s*!/.test(dentro)) avisos2.push(dentro.replace(/^\s*!\s*/, '').trim());
       else notas.push(dentro.trim());
       return ' ';

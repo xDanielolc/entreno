@@ -133,15 +133,20 @@ function listaDelDia(d, dia) {
   const deTrabajo = (x) => planesDeItem(x.ej, x.item).filter((p) => !(p.calentamiento || p.tipo === 'calentamiento'));
   // Primero los que llevan series de trabajo (el cardio y la movilidad del
   // calentamiento general no dicen nada de qué toca hoy).
-  const fuertes = items.filter((x) => deTrabajo(x).length);
-  const muestra = (fuertes.length ? fuertes : items).slice(0, 3);
-  const resto = items.length - muestra.length;
+  // Los opcionales no entran en la muestra: se cuentan aparte («y 2 más · 3 opcionales»).
+  const obligatorios = items.filter((x) => !x.item.opcional);
+  const opcionales = items.length - obligatorios.length;
+  const fuertes = obligatorios.filter((x) => deTrabajo(x).length);
+  const muestra = (fuertes.length ? fuertes : obligatorios.length ? obligatorios : items).slice(0, 3);
+  const resto = items.length - muestra.length - (obligatorios.length ? opcionales : 0);
+  const masTexto = [resto > 0 && `y ${resto} más`, obligatorios.length && opcionales > 0 && `${opcionales} ${opcionales === 1 ? 'opcional' : 'opcionales'}`]
+    .filter(Boolean).join(' · ');
   return h('ul', { class: 'lista-hoy' },
     muestra.map((x) => h('li', {},
       h('span', { class: 'lista-hoy-nombre' }, x.ej.nombre),
       deTrabajo(x).length > 0 && h('span', { class: 'suave' },
         resumenPlanes(deTrabajo(x), x.ej).replace(/ \(\d+ en recámara\)/g, '')))),
-    resto > 0 && h('li', { class: 'lista-hoy-mas suave' }, `y ${resto} más`));
+    masTexto && h('li', { class: 'lista-hoy-mas suave' }, masTexto));
 }
 
 // Con el cuestionario hecho y sin rutinas: la prehecha que mejor encaja.

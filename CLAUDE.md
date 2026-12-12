@@ -2242,3 +2242,20 @@ versión 12, sin tocar.
 Calentamiento: carrera 10 min y «Movilidad dinámica de pierna» 2 min (con los círculos de brazos en la nota). Sin
 accesorios, Bilbo ni descendentes. Con `compartirPlanes`, casi todas sus series siguen el historial de las de antes; la
 bajada del militar es nueva (antes llevaba descendente).
+
+## Ronda 0.100.0 (12-12-2026): ejercicios opcionales y borrador 19
+
+Esquema v45 (`sesiones[].ejercicios[].opcional` y `.saltado`, los dos opcionales).
+- **Opcionales**: el editor de rutinas ya tenía la marca «Opcional» (`item.opcional`); ahora cuenta en el entreno.
+  `empezarDia` copia la marca a la sesión y pone los opcionales al final, en su orden. En la tarjeta: etiqueta
+  «Opcional», algo más tenue mientras no lo empiezas, botón «Saltar» (`marcarSaltado`: marca `saltado`, pasa al
+  siguiente, con Deshacer; el saltado enseña «Hacerlo»), puntitos huecos. No hacen falta para terminar
+  (`listoParaTerminar` y la barra: «Desliza para terminar» sale ya en el último obligatorio), no salen en «te has
+  saltado» y al terminar no se ofrece quitarlos del día. Si se hacen, progresan como cualquier otro. Historial (lista y
+  día): «2 de 3 opcionales» (`cuentaOpcionales`, `textoOpcionales` en esquema.js). Entrenar: «y 2 más · 3 opcionales».
+- Lector de rutinas: «(opcional; nota)» marca opcional y deja el resto como nota (antes solo «(opcional)» a secas), y
+  «miorrepeticiones en la última» (forma `ultima-mio` → `miorrepeticiones`).
+- `datos-privados/rutina-dan-borrador-19.md` sustituye al 18: «Fuerza mínima, 4 días» pasa a la versión 2 (un básico
+  por día con máxima + 2 bajadas al 80 %; curl femoral y militar 60 % × 3 + 2 × 5-8 los días 1 y 3, curl martillo y
+  tríceps los días 2 y 4; opcionales laterales, gemelo y rueda los días 1 y 3, pájaro los 2 y 4). La de cuatro días
+  (borrador 16, versión 12) no cambia.

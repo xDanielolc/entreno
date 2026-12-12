@@ -49,51 +49,71 @@ const deTexto = (texto) => ({ texto, dias: analizarRutina(texto).dias.map((d) =>
 export const PLANTILLAS = [
   {
     id: 'fuerza-minima-cuatro-dias',
-    version: 1,
+    // Versión 2: el borrador 19 (un básico por día, dos accesorios y opcionales al final).
+    version: 2,
     nombre: 'Fuerza mínima, 4 días',
     autor: 'Dan (su rutina de 12-2026)',
-    resumen: 'Cuatro días cortos en rotación (unos 30-35 min), solo con barra: dos básicos por día y, en cada uno, una serie máxima '
-      + 'de 1-2 y una serie de bajada al 80 % con 2 en recámara. Sentadilla, banca y remo, dos veces por semana; sumo y militar, una. '
-      + 'Sin accesorios, Bilbo ni descendentes: lo mínimo que sigue dando fuerza.',
-    porQue: 'En entrenados, una sola serie pesada por ejercicio, 2-3 veces por semana, siguió subiendo el 1RM (Androulakis-Korakakis '
-      + '2020); pocas series pesadas dieron una mejora de fuerza parecida a la de bastantes más (Ralston 2017), y la fuerza se mantuvo '
-      + 'con una serie a la semana si la carga seguía siendo alta (Spiering 2021). La serie máxima de 1-2 repeticiones es la que mejor '
-      + 'mide el 1RM (Mayhew 2008) y practicarlo más a menudo ayuda a la fuerza (Mattocks 2017); añadirle una serie de bajada al 80 % '
-      + 'pudo dar más fuerza (Androulakis-Korakakis 2021). Por encima de 12 repeticiones la recámara se calcula peor (Halperin 2022). '
-      + 'Calentar mejora el rendimiento (Fradkin 2010) y dos aproximaciones bastan (Abad 2011). Lo que se pierde: el músculo crece más '
-      + 'con más series (Schoenfeld 2017; Pelland 2024). Decisiones prácticas sin estudio propio: el reparto en cuatro días, el 90 % de '
-      + 'la máxima, el 80 % de la bajada, el 70 % de la aproximación y los 2 min de descanso.',
+    resumen: 'Cuatro días en rotación de unos 45-50 min: un básico por día (sentadilla, banca, sumo o remo) con una serie máxima de '
+      + '1-2 y dos series de bajada al 80 %, y dos accesorios de una serie con descendente o miorrepeticiones al final (el press '
+      + 'militar, 2 × 5-8). Al final, opcionales para los días que llegues con ganas.',
+    porQue: 'En entrenados, una sola serie pesada por ejercicio siguió subiendo el 1RM (Androulakis-Korakakis 2020); pocas series '
+      + 'pesadas dieron una mejora de fuerza parecida a la de bastantes más (Ralston 2017), y la fuerza se mantuvo con una serie a la '
+      + 'semana si la carga seguía siendo alta (Spiering 2021). Con el volumen igualado, repartirlo en más o menos días apenas cambió '
+      + 'la fuerza (Grgic 2018) ni el crecimiento (Schoenfeld 2019). La serie máxima de 1-2 es la que mejor mide el 1RM (Mayhew 2008) y '
+      + 'añadirle series de bajada al 80 % pudo dar más fuerza (Androulakis-Korakakis 2021). Una sola serie cerca del fallo ya hace '
+      + 'crecer el músculo (Schoenfeld 2017): curl femoral sentado (Maeo 2021), tríceps con el brazo por encima de la cabeza (Maeo 2023) '
+      + 'y la descendente para ahorrar tiempo (Sødal 2023). Calentar mejora el rendimiento (Fradkin 2010) y dos aproximaciones bastan '
+      + '(Abad 2011). Lo que se pierde: pecho y espalda quedan en 3 series a la semana, y el músculo crece más con más series '
+      + '(Pelland 2024). Decisiones prácticas sin estudio propio: el reparto en cuatro días, el 90 % de la máxima, el 80 % de las '
+      + 'bajadas, el 70 % de la aproximación y los descansos.',
     comoSeHace: 'Los días van en orden, no en fechas: si una semana vas tres veces, la siguiente empiezas por el que tocaba. Puedes ir '
-      + 'días seguidos (la sentadilla y la banca nunca caen en dos días consecutivos), pero no pases más de 4 días sin entrenar. '
-      + 'Calentamiento: 10 min de carrera suave y 2 min de movilidad de pie, sin pausas. Aproximaciones justo antes de cada básico, '
-      + 'seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el remo, solo 70 % × 2; en el sumo, la primera con los discos '
-      + 'grandes más ligeros). Nunca estires un músculo 60 s o más seguidos antes de un básico. Serie máxima: 1-2 repeticiones a 1-2 '
-      + 'del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola (la app te lo propone). Serie de bajada al 80 % '
-      + 'de tu 1RM con 2 en recámara: las repeticiones, las que salgan, sin pasar del tope (3-5; en el sumo, 2-4). Descansos de 2 min: '
-      + 'cuando suena, empiezas. Si un básico se estanca 3 semanas seguidas, se le devuelve una segunda serie de bajada, solo a ese.',
-    ...deTexto(`Día 1: Sentadilla y banca · 35 min
+      + 'días seguidos, pero no pases más de 4 días sin entrenar. Calentamiento: 10 min de carrera suave y 2 min de movilidad de pie, '
+      + 'sin pausas. Aproximaciones justo antes del básico, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el sumo, la primera '
+      + 'con los discos grandes más ligeros). Nunca estires un músculo 60 s o más seguidos antes del básico. Serie máxima: 1-2 '
+      + 'repeticiones a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola (la app te lo propone). '
+      + 'Bajadas al 80 % de tu 1RM con 2 en recámara, sin descendente: las repeticiones que salgan sin pasar del tope (3-5; en el sumo, '
+      + '2-4). Accesorios: una serie con 2 en recámara y, al final, a elegir cada día: descendente (sin descanso, las mancuernas de 2-4 kg '
+      + 'menos o una placa menos, hasta 0-1 en recámara) o miorrepeticiones (15-20 s y miniseries de 3-5 con el mismo peso, hasta 3 o '
+      + 'hasta que una salga de menos de 3); suben con doble progresión. El press militar, una aproximación al 60 % × 3 y 2 × 5-8 con 2 '
+      + 'en recámara, sin descendente. Descansos con el reloj de la app: 2 min en el básico y el militar, 60-90 s en los accesorios; '
+      + 'cuando suena, empiezas. Opcionales: solo si llegas con ganas, en su orden, y paras cuando quieras; sin ellos el día está '
+      + 'completo. Si un básico se estanca 3 semanas seguidas, se le añade una tercera serie de bajada, solo a ese. Con mancuernas, los '
+      + 'kilos son por mancuerna y las repeticiones, por brazo.',
+    ...deTexto(`Día 1: Sentadilla · 50 min
 Carrera: calentamiento 10 min (suave, a ritmo de poder hablar y en llano)
 Movilidad dinámica de pierna: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; sentadilla profunda sin peso con 2 s abajo, 8; bisagra de cadera sin peso, 8)
-Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajada al 80 % con 2 en recámara)
-Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
+Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 repeticiones que acaben a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola, que cuenta como aproximación; 2 min; bajadas al 80 % con 2 en recámara, sin descendente)
+Curl femoral sentado: 1 × 8-12 con 2 en recámara, serie descendente en la última (al final, descendente con una placa menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
+Press militar: calentamiento 1 × 3 al 60 % + 2 × 5-8 con 2 en recámara (una aproximación, porque el hombro llega frío; sin descendente; 2 min entre series)
+Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Rueda abdominal: 1 × 8-12 con 2 en recámara, miorrepeticiones en la última (opcional; solo miorrepeticiones: 15-20 s y miniseries de 3-5, hasta 3 o hasta que una salga de menos de 3)
 
-Día 2: Sumo y remo · 35 min
+Día 2: Banca · 50 min
+Carrera: calentamiento 10 min (como el día 1)
+Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
+Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
+Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
+Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+
+Día 3: Sumo · 50 min
 Carrera: calentamiento 10 min (como el día 1)
 Movilidad dinámica de pierna: calentamiento 2 min (como el día 1, con sentadilla sumo sin peso en lugar de la normal)
-Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajada al 80 % con 2 en recámara)
-Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (ya llegas caliente: una sola aproximación; lo demás, como el sumo)
+Peso muerto sumo: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 2-4 al 80 % con 2 en recámara (la primera aproximación, con los discos grandes más ligeros del gimnasio, porque se tira desde el suelo; lo demás, como la sentadilla)
+Curl femoral sentado: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 1)
+Press militar: calentamiento 1 × 3 al 60 % + 2 × 5-8 con 2 en recámara (como el día 1)
+Elevaciones laterales: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional; como el día 1)
+Gemelo de pie con barra: 1 × 10-15 con 2 en recámara, serie descendente en la última (opcional; como el día 1)
+Rueda abdominal: 1 × 8-12 con 2 en recámara, miorrepeticiones en la última (opcional; como el día 1)
 
-Día 3: Sentadilla y banca · 35 min
+Día 4: Remo · 50 min
 Carrera: calentamiento 10 min (como el día 1)
 Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
-Sentadilla: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 1)
-Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 1)
-
-Día 4: Militar y remo · 30 min
-Carrera: calentamiento 10 min (como el día 1)
-Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
-Press militar: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (aproximaciones seguidas; 2 min antes de la máxima; máxima a un 90 %: 1-2 que acaben a 1-2 del fallo; si te sobran 3 o más, sube un 5-10 % y haz otra sola; bajada al 80 % con 2 en recámara)
-Remo con barra: calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara (como el día 2)`),
+Remo con barra: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
+Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
+Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
+Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; como el día 2)`),
   },
   {
     id: 'fuerza-dos-dias',

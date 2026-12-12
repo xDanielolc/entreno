@@ -193,7 +193,8 @@ function cambiosRespectoARutina(datos, sesion) {
     }
     for (const item of dia.ejercicios) {
       const ej = datos.ejercicios.find((e) => e.id === item.ejercicioId);
-      if (!ej || ej.archivado) continue;
+      // Un opcional que no haces es lo normal: no se ofrece quitarlo del día.
+      if (!ej || ej.archivado || item.opcional) continue;
       // No estaba en la sesión, o estaba pero no se hizo ninguna serie.
       const entrada = sesion.ejercicios.find((x) => x.ejercicioId === item.ejercicioId);
       if (!entrada || !entrada.series.some((s) => s.hecha)) {

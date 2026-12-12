@@ -125,11 +125,13 @@ export function empezarDia(rutina, dia, crearSerie) {
       rutinaId: rutina.id, diaRutinaId: dia.id, estado: 'en-curso',
       inicio: new Date().toISOString(), fin: null, ejercicios: [], notas: '', borrada: null,
     };
-    for (const item of dia.ejercicios) {
+    // Los opcionales, al final del día y en su orden: así nunca le quitan fuerzas a lo obligatorio.
+    const enOrden = [...dia.ejercicios.filter((x) => !x.opcional), ...dia.ejercicios.filter((x) => x.opcional)];
+    for (const item of enOrden) {
       const ej = datos.ejercicios.find((e) => e.id === item.ejercicioId);
       if (!ej || ej.archivado) continue;
       const planes = planesDeItem(ej, item);
-      const entrada = { ejercicioId: ej.id, cicloN: null, diaCiclo: null, notas: '',
+      const entrada = { ejercicioId: ej.id, cicloN: null, diaCiclo: null, notas: '', ...(item.opcional ? { opcional: true } : {}),
         series: planes.flatMap((plan) => { const s = crearSerie(datos, ej, plan, id); return Array.isArray(s) ? s : [s]; }) };
       if (!entrada.series.length) entrada.series.push(serieSuelta());
       const bilbo = entrada.series.find((x) => x.cicloN != null);
