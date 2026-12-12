@@ -2482,7 +2482,7 @@ export function vistaSesion(contenedor, { id }) {
     if (max == null) return null;
     if (esMaxima(plan)) return { seg: 120, etiqueta: 'tras la serie máxima' };
     if (esBajada(plan) || (max <= 6 && (prog.recamaraMin ?? 0) >= 2)) return { seg: 120, etiqueta: 'entre series de bajada' };
-    if (max <= 2 && !prog.porRM) return { seg: 50, etiqueta: 'entre racimos' };
+    if (max <= 2 && !prog.porRM) return { seg: 45, etiqueta: 'entre racimos' };
     if (max <= 10) return { seg: 120, etiqueta: 'entre estas series' };
     return { seg: 75, etiqueta: 'entre estas series' };
   }

@@ -49,8 +49,9 @@ const deTexto = (texto) => ({ texto, dias: analizarRutina(texto).dias.map((d) =>
 export const PLANTILLAS = [
   {
     id: 'fuerza-minima-cuatro-dias',
-    // Versión 2: el borrador 19 (un básico por día, dos accesorios y opcionales al final).
-    version: 2,
+    // Versión 2: el borrador 19 (un básico por día, dos accesorios y opcionales al final). Versión 3: dominadas en
+    // racimo y flexiones, opcionales los días 2 y 4.
+    version: 3,
     nombre: 'Fuerza mínima, 4 días',
     autor: 'Dan (su rutina de 12-2026)',
     resumen: 'Cuatro días en rotación de unos 45-50 min: un básico por día (sentadilla, banca, sumo o remo) con una serie máxima de '
@@ -95,6 +96,8 @@ Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
 Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Dominadas: 4 × 1-2 (opcional; en racimo: 30-45 s entre racimos, lejos del fallo, sin miorrepeticiones ni descendente)
+Flexiones: 1 × 8-15 con 2 en recámara, miorrepeticiones en la última (opcional; al final, miorrepeticiones hasta 0-1 en recámara: 15-20 s y miniseries de 3-5, hasta 3 o hasta que una salga de menos de 3; si pasas de 15, con un disco en la espalda)
 Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
 
 Día 3: Sumo · 50 min
@@ -113,6 +116,8 @@ Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
 Remo con barra: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
+Dominadas: 4 × 1-2 (opcional; como el día 2)
+Flexiones: 1 × 8-15 con 2 en recámara, miorrepeticiones en la última (opcional; como el día 2)
 Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; como el día 2)`),
   },
   {

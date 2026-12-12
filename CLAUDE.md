@@ -2259,3 +2259,6 @@ Esquema v45 (`sesiones[].ejercicios[].opcional` y `.saltado`, los dos opcionales
   por día con máxima + 2 bajadas al 80 %; curl femoral y militar 60 % × 3 + 2 × 5-8 los días 1 y 3, curl martillo y
   tríceps los días 2 y 4; opcionales laterales, gemelo y rueda los días 1 y 3, pájaro los 2 y 4). La de cuatro días
   (borrador 16, versión 12) no cambia.
+- 0.100.1 (12-12-2026): «Fuerza mínima, 4 días» versión 3: opcionales de los días 2 y 4, por este orden: dominadas en
+  racimo 4 × 1-2, flexiones 1 × 8-15 con miorrepeticiones (con disco si pasa de 15) y pájaro. El descanso entre racimos
+  pasa de 50 a 45 s (`tipoDescanso`).

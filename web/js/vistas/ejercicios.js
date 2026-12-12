@@ -493,7 +493,7 @@ export function vistaFormularioEjercicio(contenedor, { id, paraSesion = null }) 
             + 'Según el nombre: la app lo deduce de «a una mano», «a una pierna» o «unilateral».')),
         campo('Descanso entre series en este ejercicio (segundos)',
           numeroInput(borrador.descansoSegundos, (v) => { borrador.descansoSegundos = v ?? undefined; }),
-          h('small', { class: 'nota' }, 'Vacío = el de cada tipo de serie (2 min en lo pesado, 1:15 en accesorios, 50 s en racimos), o el que hayas '
+          h('small', { class: 'nota' }, 'Vacío = el de cada tipo de serie (2 min en lo pesado, 1:15 en accesorios, 45 s en racimos), o el que hayas '
             + 'guardado para ese tipo de serie al cambiarlo en el entreno. Si pones un número aquí, manda en todas las series de este ejercicio.')),
         campo('Notas', h('textarea', { rows: 3, value: borrador.notas || '',
           oninput: (e) => { borrador.notas = e.target.value; } }))),
