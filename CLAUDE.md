@@ -2313,3 +2313,19 @@ bajadas y a las normales, y el gris como «lo que te toca hoy».
   (`explicaPorSerie`); «En gris, lo que te toca hoy» encima de las casillas (`.leyenda-gris`); el gris de las bajadas
   por serie es su objetivo, no el rango. Aprender, al día.
 - Su caso: laterales 8 kg × 20 en la primera parte de la descendente (rango 12-15) → la próxima vez 10 kg × 14.
+
+## Ronda 0.104.0 (18-12-2026): fuerza sin lados por defecto
+
+Dan, con el pájaro a una mano saliendo «Serie 1 de 2 · izquierda»: «lo hago en los dos lados igual alternamente y ya,
+igual que el bíceps. Que haya opción de anotar cada lado no significa que se deba hacer por defecto. Se debería
+advertir en el primer ejercicio unilateral y ya, y si quieres lo activas». Esquema v47.
+- `esDeFuerza`, `juntarLados` y `separarLados` en esquema.js. La migración 46 junta los lados de todos los ejercicios
+  de fuerza: quita las series del lado derecho que nunca se hicieron (ficha, rutinas y entrenos, también el que esté
+  en curso) y el lado de las demás. Los estiramientos y la movilidad siguen por lado (lo pidió la conversación de
+  flexibilidad). En sus datos solo había el pájaro: las derechas estaban todas sin hacer; las dos series del 25-10
+  eran dos series de verdad (se les puso lado al actualizar en la 0.68) y se quedan.
+- Rutinas prehechas de fuerza sin lados: «Fuerza mínima, 4 días» 7, «Fuerza sin máquinas» 13, PPL Heavy Duty 3 días 3,
+  5/3/1 3 y calistenia 3 (fuera `alternos`). «por brazo» en una rutina escrita sigue funcionando si alguien lo pone.
+- En el entreno, el primer ejercicio de fuerza de un solo lado (`unLado`) enseña una vez la pista `lados` (siempre,
+  con cualquier nivel) con «actívalo aquí»; «⋯» tiene «X: apuntar cada lado por separado» o «X: los dos lados en una
+  serie» para el ejercicio que ves (`cambiarLados` en sesion.js, con Deshacer).

@@ -5,7 +5,7 @@
 // y se añade una función a MIGRACIONES que convierta de la versión anterior
 // a la nueva. Nunca se modifica una migración ya publicada.
 
-export const VERSION_ACTUAL = 46;
+export const VERSION_ACTUAL = 47;
 
 export const TIPOS_CARGA = {
   peso:         { etiqueta: 'Peso',            unidad: 'kg', descripcion: 'Kilos de barra, mancuernas o máquina' },
@@ -829,7 +829,79 @@ const MIGRACIONES = {
     datos.version = 46;
     return datos;
   },
+  // v47: los ejercicios de fuerza ya no se apuntan por lados por defecto (Dan, 18-12-2026: «lo hago en los dos lados
+  // igual alternamente y ya, igual que el bíceps»). En los de fuerza (repeticiones con peso, sin contar
+  // estiramientos ni movilidad), las series del lado derecho que nunca se hicieron desaparecen (de la ficha, de las
+  // rutinas y de los entrenos) y las demás pierden el lado.
+  46: (datos) => {
+    for (const ej of datos.ejercicios ?? []) {
+      if (esDeFuerza(ej) && (ej.series ?? []).some((p) => p.lado)) juntarLados(datos, ej);
+    }
+    datos.version = 47;
+    return datos;
+  },
 };
+
+// ¿Ejercicio de fuerza (repeticiones con peso), no estiramiento ni movilidad? Los estiramientos sí van por lado.
+export function esDeFuerza(ej) {
+  return Boolean(ej) && !ej.estiramiento && !['estiramiento', 'movilidad'].includes(ej.grupo)
+    && ej.carga?.tipo !== 'ninguna' && medidasDe(ej)[0] === 'repeticiones';
+}
+
+// Deja de apuntar cada lado aparte: las series del lado derecho sin nada hecho se quitan (ficha, rutinas y
+// entrenos, también el que esté en curso) y las que queden pierden el lado. Cambia `datos`.
+export function juntarLados(datos, ej) {
+  const derechas = new Set((ej.series ?? []).filter((p) => p.lado === 'derecha').map((p) => p.id));
+  for (const s of datos.sesiones ?? []) {
+    for (const x of s.ejercicios ?? []) {
+      if (x.ejercicioId !== ej.id) continue;
+      x.series = (x.series ?? []).filter((y) => !(derechas.has(y.planId) && !y.hecha));
+    }
+  }
+  const usadas = new Set((datos.sesiones ?? []).flatMap((s) => (s.ejercicios ?? []).filter((x) => x.ejercicioId === ej.id)
+    .flatMap((x) => (x.series ?? []).map((y) => y.planId))));
+  const fuera = new Set([...derechas].filter((id) => !usadas.has(id)));
+  ej.series = (ej.series ?? []).filter((p) => !fuera.has(p.id));
+  for (const r of datos.rutinas ?? []) {
+    for (const d of r.dias ?? []) {
+      for (const it of d.ejercicios ?? []) {
+        if (it.ejercicioId === ej.id && Array.isArray(it.series)) it.series = it.series.filter((id) => !fuera.has(id));
+      }
+    }
+  }
+  for (const p of ej.series) delete p.lado;
+}
+
+// Lo contrario: cada serie de este ejercicio pasa a ser dos, una por lado (izquierda y derecha, seguidas). También
+// en las rutinas y en las series sin hacer del entreno en curso `sesionId`. Cambia `datos`.
+export function separarLados(datos, ej, { sesionId = null } = {}) {
+  const nuevas = new Map();
+  const lista = [];
+  for (const p of ej.series ?? []) {
+    lista.push(p);
+    if (p.lado || p.calentamiento || p.soloRutina === 'retirada') continue;
+    p.lado = 'izquierda';
+    const c = { ...structuredClone(p), id: `pl_${Math.random().toString(36).slice(2, 9)}`, lado: 'derecha' };
+    nuevas.set(p.id, c.id);
+    lista.push(c);
+  }
+  ej.series = lista;
+  for (const r of datos.rutinas ?? []) {
+    for (const d of r.dias ?? []) {
+      for (const it of d.ejercicios ?? []) {
+        if (it.ejercicioId === ej.id && Array.isArray(it.series)) it.series = it.series.flatMap((id) => (nuevas.has(id) ? [id, nuevas.get(id)] : [id]));
+      }
+    }
+  }
+  const s = sesionId ? (datos.sesiones ?? []).find((x) => x.id === sesionId) : null;
+  for (const x of s?.ejercicios ?? []) {
+    if (x.ejercicioId !== ej.id) continue;
+    x.series = x.series.flatMap((y) => (nuevas.has(y.planId) && !y.hecha
+      ? [y, { ...structuredClone(y), id: `s_${Math.random().toString(36).slice(2, 9)}`, planId: nuevas.get(y.planId), esfuerzo: null, recamara: null, hecha: false }]
+      : [y]));
+  }
+  return nuevas.size;
+}
 
 // Los ejercicios opcionales de una sesión: cuántos había y cuántos se hicieron (con alguna serie hecha). Para el
 // historial («2 de 3 opcionales»). Sin opcionales, null.

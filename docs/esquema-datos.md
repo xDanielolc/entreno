@@ -521,6 +521,11 @@ El paso 3 no es opcional. Es la red de seguridad.
   la bajada anterior de la misma regla se quedó por debajo del rango. `{ desde, rm, pct, previa: { carga, esfuerzo,
   recamara } }`: el peso que tenía, el 1RM que dio la anterior, el % aplicado y lo que se hizo en la anterior.
 
+- **v47 (0.104.0).** Sin campos nuevos. En los ejercicios de fuerza (repeticiones con peso; no estiramientos ni movilidad),
+  `plan.lado` deja de usarse por defecto: la migración quita las series del lado derecho que nunca se hicieron (de la
+  ficha, de las rutinas y de los entrenos) y el lado de las demás (`juntarLados`). Quien quiera, lo activa por
+  ejercicio (`separarLados`).
+
 ---
 
 ## 10. Sincronización entre el móvil y Drive

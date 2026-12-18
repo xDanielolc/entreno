@@ -24,11 +24,10 @@ const restPause = (min, max) => ({ tipo: 'intensidad', tecnicas: ['rest-pause'],
 // Ejercicios de un solo lado: cada serie con su lado (`plan.lado`), para que
 // la app diga «izquierda» o «derecha» y guarde lo de cada lado aparte.
 // `porLado([f, f])` hace las de la izquierda y después las de la derecha
-// (estiramientos: 1-2 un lado, 3-4 el otro); `alternos([f, f])` va alternando
-// (fuerza: izquierda, derecha, descanso, izquierda, derecha).
+// (estiramientos: 1-2 un lado, 3-4 el otro). En fuerza no se usan: los dos
+// lados alternos son una serie (Dan, 18-12-2026); quien quiera, lo activa.
 const conLado = (forma, lado) => ({ ...forma, lado });
 const porLado = (formas) => [...formas.map((f) => conLado(f, 'izquierda')), ...formas.map((f) => conLado(f, 'derecha'))];
-const alternos = (formas) => formas.flatMap((f) => [conLado(f, 'izquierda'), conLado(f, 'derecha')]);
 const veces = (n, forma) => Array.from({ length: n }, () => forma);
 // Varias series iguales con doble progresión en un rango de repeticiones.
 const series = (n, min, max) => Array.from({ length: n }, () => ({ tipo: 'libre', progresion: 'carga', objetivo: [min, max] }));
@@ -52,8 +51,9 @@ export const PLANTILLAS = [
     // Versión 2: el borrador 19 (un básico por día, dos accesorios y opcionales al final). Versión 3: dominadas en
     // racimo y flexiones, opcionales los días 2 y 4. Versión 4: los días de banca y remo calientan torso, no pierna. Versión 5 (18-12-2026): multiarticulares antes que
     // analíticos y los opcionales en su sitio (dominadas y flexiones justo después del básico). Versión 6: 3 min de
-    // descanso en el básico (antes de la máxima, tras ella y entre bajadas), 2 min en el militar.
-    version: 6,
+    // descanso en el básico (antes de la máxima, tras ella y entre bajadas), 2 min en el militar. Versión 7: el pájaro
+    // sin lados (los dos brazos alternos, una serie).
+    version: 7,
     nombre: 'Fuerza mínima, 4 días',
     autor: 'Dan (su rutina de 12-2026)',
     resumen: 'Cuatro días en rotación de unos 45-50 min: un básico por día (sentadilla, banca, sumo o remo) con una serie máxima de '
@@ -101,7 +101,7 @@ Dominadas: 4 × 1-2 (opcional; en racimo: 30-45 s entre racimos, lejos del fallo
 Flexiones: 1 × 8-15 con 2 en recámara, miorrepeticiones en la última (opcional; al final, miorrepeticiones hasta 0-1 en recámara: 15-20 s y miniseries de 3-5, hasta 3 o hasta que una salga de menos de 3; si pasas de 15, con un disco en la espalda)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
-Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
+Pájaro a una mano: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional; con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
 
 Día 3: Sumo · 50 min
 Carrera: calentamiento 10 min (como el día 1)
@@ -121,7 +121,7 @@ Dominadas: 4 × 1-2 (opcional; como el día 2)
 Flexiones: 1 × 8-15 con 2 en recámara, miorrepeticiones en la última (opcional; como el día 2)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
-Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (opcional; como el día 2)`),
+Pájaro a una mano: 1 × 12-15 con 2 en recámara, serie descendente en la última (opcional; como el día 2)`),
   },
   {
     id: 'fuerza-dos-dias',
@@ -187,7 +187,7 @@ Rueda abdominal: 2 × 8-12 con 2 en recámara (opcional)`),
     id: 'fuerza-sin-maquinas',
     // Sube este número cada vez que cambie la rutina: las rutinas hechas con
     // una versión anterior ofrecen actualizarse.
-    version: 12,
+    version: 13,  // 13: el pájaro sin lados (Dan, 18-12-2026)
     nombre: 'Fuerza sin máquinas: cuatro días',
     autor: 'Dan (su rutina de 10-2026)',
     resumen: 'Dos días de torso y dos de pierna, solo con barra, mancuernas y tu peso. Cada básico tiene un día pesado '
@@ -250,7 +250,7 @@ Press de banca: Bilbo + 1 × 6-8 con 2 en recámara, serie descendente en la úl
 Press militar: calentamiento 1 × 1 al 70 % + máxima 1-2 según tu 1RM + 1 × 3-5 al 80 % con 2 en recámara, serie descendente en la última (ya llegas caliente de la banca: una sola aproximación; 2 min antes de la máxima; máxima a un 90 %, 1-2 con 1-2 en recámara, y si sobran, otra sola con más peso; bajada con 2 en recámara y la descendente hasta 1; 2 min)
 Dominadas: 4 × 1-2 (en racimo: 45-60 s entre series, sin llegar al fallo; cuando salgan 3 seguidas, 3 × 3)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
-Pájaro a una mano: 1 × 12-15 por brazo con 2 en recámara, serie descendente en la última (con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60 s)
+Pájaro a una mano: 1 × 12-15 con 2 en recámara, serie descendente en la última (con el brazo estirado; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60 s)
 
 Día 4: Pierna, peso muerto pesado · 65-70 min
 Carrera: calentamiento 10 min (como el día 2)
@@ -415,7 +415,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
   },
   {
     id: 'ppl-bilbo-heavy-duty-3',
-    version: 2,
+    version: 3,  // 3: sin lados en los de fuerza (Dan, 18-12-2026)
     nombre: 'PPL Bilbo + Heavy Duty (3 días)',
     autor: 'Dan (versión anterior, noviembre de 2025)',
     resumen: 'Tres días: empuje, tirón y pierna. Cada ejercicio con una serie Bilbo y una de intensidad; unos 30-40 minutos por día.',
@@ -438,7 +438,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
         e('Peso muerto', [bilbo, alFallo(6, 8)], { nota: 'Bilbo de 15-20; fallo técnico' }),
         e('Hiperextensiones', [bilbo, isometrico(10, 12)]),
         e('Jalón al pecho', [bilbo, dropSet(6, 8)]),
-        e('Remo en máquina', [bilbo, ...alternos([dropSet(6, 8)])]),
+        e('Remo en máquina', [bilbo, dropSet(6, 8)]),
         e('Curl de bíceps en máquina', [bilbo, isometrico(8, 12)]),
         e('Pájaros con mancuernas', [bilbo, isometrico(10, 12)]),
         e('Carrera', [libre], { opcional: true }),
@@ -447,10 +447,10 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
         e('Saltos al cajón', [libre], { opcional: true, nota: 'Calentamiento' }),
         e('Sentadilla', [bilbo, alFallo(6, 8)], { nota: 'Fallo técnico' }),
         e('Extensión de cuádriceps', [alFallo(12, 20)], { nota: 'A una pierna y luego a dos, peso medio' }),
-        e('Curl femoral tumbado', [bilbo, ...alternos([dropSet(8, 10)])]),
+        e('Curl femoral tumbado', [bilbo, dropSet(8, 10)]),
         e('Abductores en máquina', [bilbo, excentricas(8, 10)]),
         e('Aductores en máquina', [bilbo, dropSet(8, 10)]),
-        e('Elevación de gemelos', [bilbo, ...alternos([isometrico(10, 12)])]),
+        e('Elevación de gemelos', [bilbo, isometrico(10, 12)]),
         e('Carrera', [libre], { opcional: true }),
       ] },
     ],
@@ -635,7 +635,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
   },
   {
     id: 'cinco-tres-uno',
-    version: 2,
+    version: 3,  // 3: sin lados en los de fuerza (Dan, 18-12-2026)
     nombre: '5/3/1 (Wendler)',
     autor: 'Jim Wendler, resumido con palabras propias',
     resumen: 'Cuatro días por semana, uno por básico: sentadilla, press de banca, peso muerto y press militar. Ciclos de cuatro semanas.',
@@ -655,7 +655,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
         e('Peso muerto', [programa('531')]), e('Zancadas', series(3, 8, 12)), e('Elevaciones de piernas', series(3, 10, 15)),
       ] },
       { nombre: 'Press de banca', ejercicios: [
-        e('Press de banca', [programa('531')]), e('Remo con mancuerna', alternos(series(3, 8, 12))), e('Press inclinado con mancuernas', series(3, 8, 12)),
+        e('Press de banca', [programa('531')]), e('Remo con mancuerna', series(3, 8, 12)), e('Press inclinado con mancuernas', series(3, 8, 12)),
       ] },
       { nombre: 'Sentadilla', ejercicios: [
         e('Sentadilla', [programa('531')]), e('Curl femoral tumbado', series(3, 10, 12)), e('Plancha', series(3, 30, 60)),
@@ -704,7 +704,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
   },
   {
     id: 'calistenia-cuerpo-entero',
-    version: 2,
+    version: 3,  // 3: sin lados en los de fuerza (Dan, 18-12-2026)
     nombre: 'Calistenia: cuerpo entero',
     autor: 'Propuesta de la app',
     resumen: 'Solo con tu peso, una barra y unas paralelas (o un parque). Tres días por semana.',
@@ -716,7 +716,7 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
       { nombre: 'Cuerpo entero', ejercicios: [
         e('Flexiones', series(3, 5, 15), { nota: 'Con rodillas si no llegas a 5' }),
         e('Dominadas', series(3, 3, 10), { nota: 'O remo invertido si aún no salen' }),
-        e('Sentadilla a una pierna', alternos(series(3, 5, 12)), { nota: 'Empieza con sentadilla normal o con apoyo' }),
+        e('Sentadilla a una pierna', series(3, 5, 12), { nota: 'Empieza con sentadilla normal o con apoyo' }),
         e('Fondos de tríceps', series(3, 5, 12), { nota: 'En paralelas o en banco' }),
         e('Remo invertido', series(3, 8, 15)),
         e('Puente de glúteo', series(3, 10, 20)),

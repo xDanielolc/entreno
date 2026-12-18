@@ -28,7 +28,7 @@ import {
 import { anadir, aviso, nuevoId, confirmar, deslizarParaConfirmar, fechaLarga, h, formatearTiempo, horario, leerNumero } from '../ui.js';
 import { DESCANSO_ESTIRAMIENTOS_POR_DEFECTO, arrancarDescanso, arrancarRespiracion, barraDescanso, descansoDeTramo, preguntaAvisos, saltarDescanso } from './descanso.js';
 import { cuentaParaFatiga, tipoDeEjercicio } from '../catalogo.js';
-import { ASISTENCIAS, ESCALA_MANO, PROGRAMAS, TECNICAS_ESTIRAMIENTO, cuentaOpcionales, extraDeSerie, medidasDe, textoOpcionales, unidadMedida } from '../esquema.js';
+import { ASISTENCIAS, ESCALA_MANO, PROGRAMAS, TECNICAS_ESTIRAMIENTO, cuentaOpcionales, esDeFuerza, extraDeSerie, juntarLados, medidasDe, separarLados, textoOpcionales, unidadMedida } from '../esquema.js';
 import { MEDIDAS, medidaApuntada, medidaDe } from '../medidas-estiramiento.js';
 import { ORDEN_MUSCULOS, nombreMusculo } from '../musculos.js';
 import { ESCALA_RECUPERACION, factorPersonal, puntuacionSentida, recuperacionPorMusculo } from '../recuperacion.js';
@@ -416,6 +416,13 @@ export function vistaSesion(contenedor, { id }) {
       movil ? ['Ir a la app (el entreno sigue)', 'inicio', () => { location.hash = '#/'; }] : null,
       movil ? null : ['+ Añadir ejercicio', null, () => elegirEjercicio()],
       sesion.ejercicios.length > 0 ? ['Cambiar o reordenar ejercicios', 'orden', () => ordenarEjercicios()] : null,
+      ...(() => {
+        const actual = posicion != null ? ejercicioDe(sesion.ejercicios[posicion]?.ejercicioId) : null;
+        if (!esDeFuerza(actual)) return [];
+        return (actual.series ?? []).some((p) => p.lado)
+          ? [[`${actual.nombre}: los dos lados en una serie`, 'orden', () => cambiarLados(actual, false)]]
+          : [[`${actual.nombre}: apuntar cada lado por separado`, 'orden', () => cambiarLados(actual, true)]];
+      })(),
       ['Terminar entrenamiento', 'reloj', () => terminar()],
       ['Cancelar entrenamiento', 'cerrar', () => cancelar(), true],
     ].filter(Boolean);
@@ -681,6 +688,7 @@ export function vistaSesion(contenedor, { id }) {
       !saltado && [
       ej.notas && h('p', { class: 'nota' }, ej.notas),
       enCurso && avisoRecuperacion(ej),
+      enCurso && avisoLados(ej),
 
       referencia1RM(ej),
 
@@ -1474,6 +1482,27 @@ export function vistaSesion(contenedor, { id }) {
   // Si algún músculo principal del ejercicio aún no está recuperado (ámbar o
   // rojo en el mapa, menos del 90 %) al empezar el entreno, se avisa; y solo
   // entonces sale el aviso de la rutina («si la espalda baja va cargada…»).
+  // El primer ejercicio de un solo lado: se apunta como una serie (los dos lados, alternos) y, si quieres, cada lado
+  // aparte (Dan, 18-12-2026: «que haya opción de anotar cada lado no significa que se deba hacer por defecto»).
+  function avisoLados(ej) {
+    if (!esDeFuerza(ej) || !unLado(ej) || (ej.series ?? []).some((p) => p.lado) || d.perfil.tutoriales?.vistos?.lados) return null;
+    return pista('lados', ['Este ejercicio va de un lado cada vez: la app lo apunta como una serie (haces los dos lados, alternos, y '
+      + 'apuntas lo de uno). Si prefieres apuntar cada lado por separado, ',
+    h('button', { type: 'button', class: 'boton enlace', onclick: () => cambiarLados(ej, true) }, 'actívalo aquí'),
+    '. También está en «⋯».'], { siempre: true });
+  }
+  function cambiarLados(ej, separar) {
+    marcarVista('lados');
+    estado.cambiar((datos) => {
+      const e = datos.ejercicios.find((x) => x.id === ej.id);
+      if (!e) return;
+      if (separar) separarLados(datos, e, { sesionId: id });
+      else juntarLados(datos, e);
+    });
+    aviso(separar ? `${ej.nombre}: cada lado se apunta por separado.` : `${ej.nombre}: los dos lados, en una serie.`,
+      { accion: { texto: 'Deshacer', fn: () => cambiarLados(ej, !separar) } });
+  }
+
   function avisoRecuperacion(ej) {
     // La movilidad, los estiramientos y el cardio del principio no cansan: sin aviso.
     if (d.perfil.avisosEntreno?.recuperacion === false || !cuentaParaFatiga(ej)) return null;
