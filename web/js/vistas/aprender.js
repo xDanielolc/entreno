@@ -41,10 +41,10 @@ function comoDecideLaApp() {
         + 'la parte que sube el 1RM con más respaldo es la pesada.'),
       h('dt', {}, 'Serie máxima y series de bajada (según tu 1RM)'),
       h('dd', {}, 'La serie máxima son 1-2 repeticiones que acaban a 1-2 del fallo, con el peso que te da tu 1RM; si te sobran 3 o '
-        + 'más, la app te propone subir un 5-10 % y hacer otra sola, y vale la última. Es la que mide tu 1RM. Las de bajada van a un '
-        + 'porcentaje de ese 1RM (el 80 %, por ejemplo) con un rango de repeticiones: que salgan menos por el cansancio es normal. '
-        + 'A mitad del ejercicio el peso no sube; entre sesiones, la recámara lo corrige: todas arriba con 3 o más en recámara, un '
-        + 'salto más; alguna por debajo, se repite; dos veces seguidas, un salto menos.'),
+        + 'más, la app te propone subir un 5-10 % y hacer otra sola, y vale la última. Es la que mide tu 1RM. Cada serie de bajada '
+        + 'tiene su propio 1RM: el que sale de lo que hiciste en ella la última vez. Hoy va al 80 % de ese 1RM, hacia abajo, y el '
+        + 'objetivo son las repeticiones que lo superan. Si te sale peor, la próxima vez el peso baja solo; si te sale mejor, sube. '
+        + 'La primera vez, sin historial, va al 80 % del 1RM de la máxima.'),
       h('dt', {}, '5×5'),
       h('dd', {}, 'Cinco series de cinco con el mismo peso. Si las completas, la próxima sesión sube; si fallas tres seguidas, '
         + 'baja un 10 %. Es la regla de StrongLifts 5×5; el 5×5 original de Bill Starr (1976) iba subiendo el peso de serie en serie '
@@ -217,10 +217,10 @@ export function vistaAprender(contenedor) {
         h('li', {}, 'Cada serie pesada da un 1RM estimado con el peso, las repeticiones y la recámara (repeticiones más recámara: las que harías al fallo). El de la serie máxima es el más fiable y es el que manda: el mejor de las 3 últimas, así un día malo no te baja el peso. Si una «máxima» sale de 4 a 12 repeticiones porque el peso propuesto se quedó corto, también cuenta, y si da más, manda: la referencia iba por detrás.'),
         h('li', {}, 'La app usa el máximo de tus series de las últimas semanas. Las series largas (la Bilbo, más de 12) suelen dar un 1RM más bajo, porque la recámara se calcula peor por encima de 12 repeticiones (Halperin 2022): '
           + 'casi nunca mandan, pero si una da más, cuenta. Eso explica un salto grande el primer día con serie máxima (la sentadilla pasó de 109,6 a 130,7 kg): no es fuerza ganada en una sesión, es que el 1RM viejo salía de series largas y se quedaba corto.'),
-        h('li', {}, 'Los kilos salen de ese 1RM: series de bajada al 80 %, día moderado al 70-75 %, aproximaciones al 60-80 %. Si tu 1RM sube, todos los pesos suben solos.'),
+        h('li', {}, 'La máxima y las aproximaciones salen de ese 1RM. Cada serie de bajada y cada serie normal tiene además su propio 1RM, el de lo que hiciste en ella la última vez: las bajadas van al 80 % de él y las normales mantienen el peso; el objetivo de hoy son las repeticiones que lo superan.'),
         h('li', {}, 'Si la serie anterior da otro 1RM a mitad del ejercicio, la app te propone el peso que saldría para las siguientes y tú decides.'),
-        h('li', {}, 'La recámara corrige: si te sobran (3 o más en recámara, o una repetición más con las mismas 2), ese dato sube tu 1RM y la próxima vez el peso sube; '
-          + 'así se puede llegar al 85 %. Si vas justo, el 1RM no sube y el peso se repite; si dos sesiones seguidas va peor, el 1RM de esas dos semanas baja y el peso también.'),
+        h('li', {}, 'Se corrige solo: si una serie te sale mejor (más repeticiones o más recámara), su 1RM sube y la próxima vez su peso también; si te sale peor, baja. '
+          + 'En una serie normal, el peso sube un salto cuando para superar su 1RM harían falta más repeticiones que el tope del rango, y baja si te quedarías por debajo del mínimo.'),
         h('li', {}, 'Para saber si progresas, mira la gráfica del 1RM estimado de cada básico (toca su dibujo en el entreno).')),
       h('p', {}, 'Día moderado (Bilbo y normales; sentadilla al 70-75 %), rumano y accesorios: doble progresión.'),
       h('ul', { class: 'nota' },

@@ -2277,10 +2277,8 @@ Esquema v45 (`sesiones[].ejercicios[].opcional` y `.saltado`, los dos opcionales
 ## Ronda 0.102.0 (18-12-2026): bajadas que se corrigen solas, opcionales en su sitio y descansos
 
 Esquema v46 (`serie.bajadaCorregida`, opcional).
-- **Bajadas** (`esBajada`): el peso sale de `rmParaBajadas()` (calculos.js): el 1RM de las máximas o, si es menor, la
-  media de la mejor bajada de cada una de las 3 últimas sesiones (`rmDeBajadas`, sin tramos y con recámara apuntada;
-  8 semanas). Solo baja el 1RM, nunca lo sube. En su banca habría dado 87,5 / 90 / 92,5 kg el 26-11, 11-12 y 18-12 en
-  vez de 95 / 97,5 / 97,5. En el entreno, si una bajada se queda por debajo del rango (con cualquier recámara), la
+- **Bajadas** (`esBajada`): (lo de `rmParaBajadas`/`rmDeBajadas` se quitó en la 0.103.0; ver abajo). En el entreno,
+  si una bajada se queda por debajo del rango (con cualquier recámara), la
   siguiente de la misma regla baja sola al 80 % del 1RM que da esa serie, hacia abajo al disco (`aPesoPorDebajo`), con
   una línea que dice por qué (`bajadaTrasLaAnterior`, `lineaBajadaCorregida` en sesion.js); si corriges la anterior,
   vuelve el peso de antes. `propuestaPorRMDeHoy` ya no sale en las bajadas.
@@ -2296,3 +2294,22 @@ Esquema v46 (`serie.bajadaCorregida`, opcional).
   rutina, la serie que se reutiliza toma el descanso nuevo. El descanso antes de la primera serie de trabajo es el de
   esa serie. OJO, sin tocar: «según» hace que la máxima se lea con `tiempo: true` y 2-2 (la regex de tiempo casa «seg»
   de «según»); funciona porque la máxima no usa esos campos.
+
+## Ronda 0.103.0 (18-12-2026): el 1RM de cada serie
+
+Dan: «¿y si hacemos el 1RM de cada serie? Así es más sencillo y claro… tus reglas me lían». Eligió aplicarlo a las
+bajadas y a las normales, y el gris como «lo que te toca hoy».
+- `sugerenciaPorSerie()` en calculos.js (con `valePorSerie`, `rmDeEstaSerie`, `repsParaSuperar`, `pesoPorSerie`): si la
+  serie tiene historial propio, su 1RM es el de la última vez en ella (en una serie con tramos, la primera parte).
+  Bajadas: 80 % de ese 1RM hacia abajo (`aPesoPorDebajo`) y objetivo = las repeticiones que lo superan dejando la
+  recámara de la regla, dentro del rango. Normales (doble progresión, `prog.tipo` 'carga' sin porRM): el peso de la
+  última vez y las repeticiones que superan su 1RM; si pasan del tope, un salto arriba; si no llegan al mínimo, abajo.
+  Con descendente o miniseries (o si la última tuvo tramos): sin recámara (va al fallo) y sin el 80 %, mismo peso.
+  Fuera: máximas, racimos, Bilbo, calentamientos, peso corporal, asistidas y series sin repeticiones. Sin historial
+  propio, todo sigue como antes (1RM del ejercicio). Fuera `rmDeBajadas`, `rmParaBajadas` y `corregidoPorRecamara`.
+- En el entreno, una serie por serie no sigue al 1RM de hoy (`ajustes()` y `recalcularTramos` la saltan); la bajada
+  que se corrige sola tras otra por debajo del rango (0.102.0) sigue. «% 1RM» de esas series = % de su propio 1RM.
+- Textos: «Hoy: 90 kg × 4, dejando 2» y «La última vez (fecha): … · 1RM de esta serie: 113 kg»; el «?» lo explica
+  (`explicaPorSerie`); «En gris, lo que te toca hoy» encima de las casillas (`.leyenda-gris`); el gris de las bajadas
+  por serie es su objetivo, no el rango. Aprender, al día.
+- Su caso: laterales 8 kg × 20 en la primera parte de la descendente (rango 12-15) → la próxima vez 10 kg × 14.

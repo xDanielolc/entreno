@@ -344,6 +344,9 @@ export function recalcularTramos(datos, ejercicio, entrada, { excluirSesion, ses
   entrada.series.forEach((serie, j) => {
     if (!serie.tramos?.length || modoCargaDe(datos, ejercicio, serie, sesion) !== 'rm') return;
     if (serie.tramos.some((t) => t.esfuerzo != null)) return;
+    // Con el 1RM de cada serie, su peso sale de lo que hiciste en ella, no del 1RM de hoy (Dan, 18-12-2026).
+    const planSerie = (ejercicio.series || []).find((p) => p.id === serie.planId);
+    if (planSerie && sugerenciaSerie(datos, ejercicio, planSerie, { excluirSesion }).porSerie) return;
     const rm = rmParaTramos(datos, ejercicio, entrada, j, { excluirSesion });
     if (!rm) return;
     const plan = (ejercicio.series || []).find((p) => p.id === serie.planId);

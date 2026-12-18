@@ -6,7 +6,7 @@ import { crearPlanesRapidos } from '../rapidas.js';
 import { nombreRegla, planesDeItem, seriesDesdePlan } from '../series.js';
 import {
   aPesoDisponible, cargaCorporal, cargaDesdeLectura, conMancuernas, recamaraBilbo, repsMaxBilbo, unLado, esfuerzoTotal, formatearNumero,
-  aPesoPorDebajo, esBajada, esMaxima, pasoDe, pesoDePlan, rmParaBajadas, recamaraPorDefectoDe, records, redondear, rmDelEjercicio, rmDeReferencia, seriesDeEjercicio, sugerenciaSerie, trabajoSerie, tramosPropuestos, usaTramos,
+  aPesoPorDebajo, esBajada, esMaxima, pasoDe, pesoDePlan, recamaraPorDefectoDe, records, redondear, rmDelEjercicio, rmDeReferencia, seriesDeEjercicio, sugerenciaSerie, trabajoSerie, tramosPropuestos, usaTramos,
 } from '../calculos.js';
 import { modeloDe, pesoParaReps, repsParaIgualar, rmDeSerie } from '../formula1rm.js';
 import { guiaTrasPrueba, marcarVista, pintarGuia, pista } from './tutorial.js';
@@ -730,8 +730,9 @@ export function vistaSesion(contenedor, { id }) {
       const conPeso = !['ninguna', 'pesoCorporal', 'altura'].includes(ej.carga?.tipo);
       const peso = conPeso && serie.carga != null && !serie.tramos?.length ? `${formatearNumero(serie.carga)} ${unidadCarga(ej)}` : '';
       const rango = plan?.progresion?.objetivoEsfuerzo ?? plan?.objetivoEsfuerzo ?? null;
-      // Máximas y bajadas se piden por rango («1-2», «3-5»), no por una cifra.
-      const objetivo = esMaxima(plan) || esBajada(plan) ? null : serie.objetivo ?? objetivoHoyDe(ej, serie);
+      // Máximas y bajadas se piden por rango («1-2», «3-5»), salvo una bajada con su propio 1RM: su objetivo.
+      const objetivo = esMaxima(plan) || (esBajada(plan) && !sugerenciaSerie(d, ej, plan, { excluirSesion: id }).porSerie) ? null
+        : serie.objetivo ?? objetivoHoyDe(ej, serie);
       const cuanto = esTiempo(ej)
         ? ((serie.objetivo ?? rango?.[1]) != null ? textoEsfuerzo(ej, serie.objetivo ?? rango[1]) : '')
         : objetivo != null ? String(objetivo) : rango ? (rango[0] === rango[1] ? String(rango[0]) : `${rango[0]}-${rango[1]}`) : '';
@@ -893,12 +894,32 @@ export function vistaSesion(contenedor, { id }) {
     if (!linea || !linea.classList?.contains('sugerencia')) return linea;
     const razones = [...(linea.extras ?? []), ...porQueHoy(ej, serie, entrada, j, i)];
     // Dan: «las marcas grises no sé de dónde salen».
-    if (razones.length) razones.push('Los números en gris de las casillas vacías son solo una pista y no se guardan: en repeticiones, el objetivo de hoy (o lo de la última vez); en recámara, la de la última vez o, si no la hay, la de esta regla. Si no escribes nada, la casilla queda vacía.');
+    if (razones.length) razones.push('Los números en gris de las casillas vacías son solo una pista y no se guardan: en repeticiones, lo que te toca hoy; en recámara, la de la última vez o, si no la hay, la de esta regla. Si no escribes nada, la casilla queda vacía.');
     if (razones.length) {
       linea.classList.add('con-porque');
       linea.append(h('span', { class: 'porque' }, ayuda('Por qué hoy esto', razones)));
     }
     return linea;
+  }
+
+  // El 1RM de cada serie, en llano (para el «?»).
+  function explicaPorSerie(ej, s, plan) {
+    const n = (x) => formatearNumero(x);
+    const uC = unidadCarga(ej);
+    const lista = [`Cada serie se compara solo consigo misma. La última vez, en esta serie, hiciste ${textoSerie(ej, s.ultima.serie)}: `
+      + `eso equivale a un 1RM de ${n(Math.round(s.rmSerie * 2) / 2)} kg. Es el 1RM de esta serie.`];
+    if (s.pct) {
+      lista.push(`Hoy el peso es el ${s.pct} % de ese 1RM, redondeado hacia abajo: ${n(s.carga)} ${uC}. Con él, ${n(s.esfuerzoObjetivo)} `
+        + `repeticiones ${s.recamaraMin ? `dejando ${n(s.recamaraMin)}` : 'al fallo'} lo superan.`);
+    } else {
+      lista.push(s.sube ? `Con el peso de la última vez harían falta más repeticiones que el tope del rango para superarlo: hoy sube a ${n(s.carga)} ${uC}.`
+        : s.baja ? `Con el peso de la última vez te quedarías por debajo del rango: hoy baja a ${n(s.carga)} ${uC}.`
+          : `Hoy, el mismo peso (${n(s.carga)} ${uC}).`);
+      lista.push(`El objetivo son las repeticiones que superan ese 1RM: ${n(s.esfuerzoObjetivo)}, ${s.recamaraMin ? `dejando ${n(s.recamaraMin)}` : 'al fallo (la primera parte de una serie descendente o con miniseries va al fallo)'}.`);
+    }
+    lista.push('Si te sale peor, el 1RM de la serie baja y la próxima vez el peso baja solo; si te sale mejor, sube. No depende de las demás series ni de la máxima.');
+    lista.push('En gris, dentro de las casillas vacías, está lo que te toca hoy.');
+    return lista;
   }
 
   // Por qué toca hoy lo que toca, en llano, según la regla de la serie.
@@ -942,17 +963,10 @@ export function vistaSesion(contenedor, { id }) {
       return lista;
     }
     if (prog.tipo === 'carga' && esBajada(plan)) {
-      const pb = rm ? rmParaBajadas(d, ej, rm.valor, { excluirSesion: id }) : null;
-      if (pb?.deBajadas) {
-        lista.push(`Serie de bajada: el peso es el ${prog.porRM.valor} % de ${n(Math.round(pb.valor))} kg y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}. `
-          + `Tus máximas dan un 1RM de ${n(Math.round(pb.maximas))} kg, pero tus bajadas de ${pb.sesiones.length === 1 ? 'la última sesión' : `las ${pb.sesiones.length} últimas sesiones`} `
-          + `rinden como con ${n(Math.round(pb.valor))}: con el cansancio de la máxima, ese es el que vale para ellas. Se ajusta solo con lo que apuntas.`);
-      } else {
-        lista.push(`Serie de bajada: el peso es el ${prog.porRM.valor} % de tu 1RM${rm ? ` (${n(Math.round(rm.valor))} kg${deDonde})` : ''} y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}.`);
-      }
-      lista.push('Es normal que de una serie a otra salgan menos repeticiones por el cansancio: dentro del rango está bien. A mitad del ejercicio la app no sube el peso; si una bajada se queda por debajo del rango, la siguiente baja sola al '
+      if (s.porSerie) lista.push(...explicaPorSerie(ej, s, plan));
+      else lista.push(`Es la primera vez con esta serie de bajada: el peso es el ${prog.porRM.valor} % de tu 1RM${rm ? ` (${n(Math.round(rm.valor))} kg${deDonde})` : ''} y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}. Desde la próxima vez, saldrá de lo que hagas en ella.`);
+      lista.push('Si en el entreno una bajada se queda por debajo del rango, la siguiente baja sola al '
         + `${prog.porRM.valor} % del 1RM que da esa serie, hacia abajo.`);
-      lista.push('Entre sesiones, la recámara corrige el peso: si todas las series llegaron al tope del rango con 3 o más en recámara, la próxima vez un salto más; si alguna se quedó por debajo, se repite el peso, y dos sesiones seguidas así, un salto menos.');
       return lista;
     }
     if (prog.tipo === 'carga' && esMaxima(plan)) {
@@ -965,6 +979,7 @@ export function vistaSesion(contenedor, { id }) {
       lista.push('Si te haces más fuerte, el 1RM sube y el peso sube solo.');
       return lista;
     }
+    if (prog.tipo === 'carga' && s.porSerie) return [...lista, ...explicaPorSerie(ej, s, plan)];
     if (prog.tipo === 'carga') {
       const fija = rango && rango[0] === rango[1];
       lista.push(fija
@@ -1125,6 +1140,10 @@ export function vistaSesion(contenedor, { id }) {
       if (esMaxima(plan)) {
         partes.push(`Hoy: ${kilos} × 1-2, dejando 1-2`);
         if (s.ultima) lineas.push(h('span', { class: 'compara' }, `Tu máxima anterior (${fechaCorta(s.ultima.sesion.fecha)}): `, h('strong', {}, textoSerie(ej, s.ultima.serie))));
+      } else if (esBajada(plan) && s.porSerie) {
+        partes.push(`Hoy: ${kilos} × ${formatearNumero(s.esfuerzoObjetivo)}, ${s.recamaraMin ? `dejando ${formatearNumero(s.recamaraMin)}` : 'al fallo'}`);
+        lineas.push(h('span', { class: 'compara' }, `La última vez (${fechaCorta(s.ultima.sesion.fecha)}): `, h('strong', {}, textoSerie(ej, s.ultima.serie)),
+          ` · 1RM de esta serie: ${formatearNumero(Math.round(s.rmSerie * 2) / 2)} kg`));
       } else if (esBajada(plan)) {
         const r = s.rango ?? plan.progresion?.objetivoEsfuerzo;
         partes.push(`Hoy: ${kilos} × ${r ? textoRango(r) : ''}, dejando ${plan.progresion?.recamaraMin ?? 2}`);
@@ -1154,7 +1173,13 @@ export function vistaSesion(contenedor, { id }) {
     } else {
       const u = (s.ultima ?? s.referencia).serie;
       const fecha = (s.ultima ?? s.referencia).sesion?.fecha;
-      if (s.modo === 'carga' && s.ultima && s.sobre === 'carga' && s.esfuerzoObjetivo != null) {
+      if (s.porSerie) {
+        const kilos = serie.carga ?? s.carga;
+        partes.push(`Hoy: ${formatearNumero(kilos)} ${uCarga} × ${formatearNumero(s.esfuerzoObjetivo)}, ${s.recamaraMin ? `dejando ${formatearNumero(s.recamaraMin)}` : 'al fallo'}`);
+        lineas.push(h('span', { class: 'compara' }, `La última vez${fecha ? ` (${fechaCorta(fecha)})` : ''}: `, h('strong', {}, textoSerie(ej, u)),
+          ` · 1RM de esta serie: ${formatearNumero(Math.round(s.rmSerie * 2) / 2)} kg`
+          + (s.sube ? '; hoy sube el peso' : s.baja ? '; hoy baja el peso' : '')));
+      } else if (s.modo === 'carga' && s.ultima && s.sobre === 'carga' && s.esfuerzoObjetivo != null) {
         // Borrador 15, ampliación 2: los kilos de la última vez en este puesto y una repetición más; al llegar al
         // tope, sube el peso y vuelve al mínimo.
         const kilos = serie.carga ?? s.carga;
@@ -1176,7 +1201,7 @@ export function vistaSesion(contenedor, { id }) {
     }
     // Cuántas te salen con ese peso según tu 1RM de ahora, y cuántas lo superan (Dan, 30-10: «no me dice cuál es
     // mi 1RM hoy ni qué debería hacer para superarme»).
-    const salen = esLaQueToca && s.modo === 'carga' && !serie.hecha && !serie.tramos?.length && !esMaxima(plan) ? repsQueSalen(ej, serie.carga, rmAntes) : null;
+    const salen = esLaQueToca && !s.porSerie && s.modo === 'carga' && !serie.hecha && !serie.tramos?.length && !esMaxima(plan) ? repsQueSalen(ej, serie.carga, rmAntes) : null;
     if (salen) {
       lineas.push(h('span', { class: 'compara' }, salen === 1 ? 'al fallo te sale ' : 'al fallo te salen unas ', h('strong', {}, `${salen}`)));
       extras.push(`Con tu 1RM de ${formatearNumero(Math.round(rmAntes.valor))} kg, con ${formatearNumero(serie.carga)} ${uCarga} ${salen === 1 ? 'te sale 1' : `te salen unas ${salen}`} al fallo; ${salen + 1} lo superan.`);
@@ -1266,6 +1291,8 @@ export function vistaSesion(contenedor, { id }) {
           return;
         }
       }
+      // Con su propio historial, la serie va por su 1RM (el de la última vez en ella), no por el del ejercicio.
+      if (esBajada(plan) && sugerenciaSerie(datos, e, plan, { excluirSesion: id }).porSerie) return;
       const rm = rmDelEjercicio(datos, e, { sesion: s, antesDe: { i, j } });
       if (!rm) return;
       if (prog.tipo === 'bilbo' && prog.sobre !== 'esfuerzo' && serie.cicloN == null) {
@@ -1312,7 +1339,7 @@ export function vistaSesion(contenedor, { id }) {
   // última vez (Dan, 26-11-2026: arriba decía 1-2 y en gris salía el 5 de su 90 × 5 del 03-11).
   function grisRepeticiones(ej, serie) {
     const plan = planDe(ej, serie);
-    if (plan && (esMaxima(plan) || esBajada(plan))) {
+    if (plan && (esMaxima(plan) || (esBajada(plan) && !sugerenciaSerie(d, ej, plan, { excluirSesion: id }).porSerie))) {
       const r = plan.progresion?.objetivoEsfuerzo ?? plan.objetivoEsfuerzo;
       if (r?.length) return r[0] === r[1] ? formatearNumero(r[0]) : `${formatearNumero(r[0])}-${formatearNumero(r[1])}`;
     }
@@ -1432,6 +1459,8 @@ export function vistaSesion(contenedor, { id }) {
       !cabeceraAbajo && cabeceraSerie(ej, i, j, serie, entrada),
       lado && h('div', { class: 'lado-arriba' }, h('span', { class: `insignia-lado ${lado}` }, lado === 'izquierda' ? 'Lado izquierdo' : 'Lado derecho')),
       relojDeSerie(ej, entrada, i, j, serie),
+      // Dan, 18-12-2026: «¿lo gris es lo anterior o lo que me toca? Me lías». Es lo que toca hoy, y lo dice.
+      !tramos && !serie.hecha && serie.tipo !== 'calentamiento' && serie.esfuerzo == null && h('p', { class: 'leyenda-gris' }, 'En gris, lo que te toca hoy'),
       tramos ? tramosSerie(ej, i, j, serie, tramos) : valoresSerie(ej, i, j, serie),
       hechoDeUnToque(ej, entrada, i, j, serie),
       recamaraDeUnToque(ej, entrada, i, j, serie),
@@ -2206,10 +2235,14 @@ export function vistaSesion(contenedor, { id }) {
   // kilos si cambia el 1RM (modo «% del 1RM»).
   function campoCargaConPorcentaje(ej, i, j, serie, tramo = null) {
     const destino = () => (tramo == null ? serie : serie.tramos[tramo]);
+    const plan = planDe(ej, serie);
+    const sug = tramo == null && plan && !serie.hecha ? sugerenciaSerie(d, ej, plan, { excluirSesion: id }) : null;
     const rm = tramo != null ? (serie.rmUsado?.valor ?? rmDeReferencia(d, ej, { cicloN: serie.cicloN })?.valor ?? null)
+      // Con el 1RM de cada serie, el % es el de esa serie (80 % en una bajada), no el del ejercicio.
+      : sug?.porSerie ? sug.rmSerie
       // La serie de la que sale el 1RM (la primera del ejercicio) no tiene «1RM de antes»: su % se enseña con el del ejercicio.
       : (rmDelEjercicio(d, ej, { sesion, antesDe: { i, j } })?.valor ?? rmDelEjercicio(d, ej, { sesion })?.valor ?? null);
-    const antes = tramo == null && serie.carga == null ? ultimaDe(ej, serie)?.carga : null;
+    const antes = tramo == null && serie.carga == null ? (sug?.carga ?? ultimaDe(ej, serie)?.carga) : null;
     const valido = (v) => (Number.isFinite(v) ? v : null);
     const coma = (v) => (v == null ? '' : String(v).replace('.', ','));
     const kilos = h('input', { type: 'text', inputmode: 'decimal', value: coma(valido(destino().carga)),

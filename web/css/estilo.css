@@ -2648,3 +2648,4 @@ details.como-llegas:not([open]) > summary { font-weight: 500; font-size: .92rem;
 .habitos-solo { color: var(--acento); }
 /* La bajada que la app ha bajado sola (0.102.0): una línea que dice por qué. */
 .nota-bajada { margin: 6px 0 10px; padding: 8px 12px; border-radius: var(--radio-pequeno); background: var(--superficie-2); font-size: .92rem; text-align: center; }
+.leyenda-gris { margin: 4px 0 2px; font-size: .8rem; color: var(--texto-suave); text-align: center; }
