@@ -50,8 +50,8 @@ export const PLANTILLAS = [
   {
     id: 'fuerza-minima-cuatro-dias',
     // Versión 2: el borrador 19 (un básico por día, dos accesorios y opcionales al final). Versión 3: dominadas en
-    // racimo y flexiones, opcionales los días 2 y 4.
-    version: 3,
+    // racimo y flexiones, opcionales los días 2 y 4. Versión 4: los días de banca y remo calientan torso, no pierna.
+    version: 4,
     nombre: 'Fuerza mínima, 4 días',
     autor: 'Dan (su rutina de 12-2026)',
     resumen: 'Cuatro días en rotación de unos 45-50 min: un básico por día (sentadilla, banca, sumo o remo) con una serie máxima de '
@@ -69,7 +69,7 @@ export const PLANTILLAS = [
       + 'bajadas, el 70 % de la aproximación y los descansos.',
     comoSeHace: 'Los días van en orden, no en fechas: si una semana vas tres veces, la siguiente empiezas por el que tocaba. Puedes ir '
       + 'días seguidos, pero no pases más de 4 días sin entrenar. Calentamiento: 10 min de carrera suave y 2 min de movilidad de pie, '
-      + 'sin pausas. Aproximaciones justo antes del básico, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el sumo, la primera '
+      + 'sin pausas (de pierna los días de sentadilla y sumo; de torso los de banca y remo). Aproximaciones justo antes del básico, seguidas y muy lejos del fallo: barra × 5 y 70 % × 2 (en el sumo, la primera '
       + 'con los discos grandes más ligeros). Nunca estires un músculo 60 s o más seguidos antes del básico. Serie máxima: 1-2 '
       + 'repeticiones a 1-2 del fallo; si te sobran 3 o más, deja la barra, sube un 5-10 % y haz otra sola (la app te lo propone). '
       + 'Bajadas al 80 % de tu 1RM con 2 en recámara, sin descendente: las repeticiones que salgan sin pasar del tope (3-5; en el sumo, '
@@ -92,7 +92,7 @@ Rueda abdominal: 1 × 8-12 con 2 en recámara, miorrepeticiones en la última (o
 
 Día 2: Banca · 50 min
 Carrera: calentamiento 10 min (como el día 1)
-Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
+Movilidad dinámica de torso: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; palo, barra vacía o toalla por encima de la cabeza de delante atrás, 10; giros de tronco con el palo en los hombros, 10 por lado)
 Press de banca: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (alterno, con mancuernas: kilos por mancuerna y repeticiones por brazo; al final, descendente con las mancuernas de 2-4 kg menos hasta 0-1 en recámara, o miorrepeticiones; 60-90 s)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (con mancuerna; al final, descendente hasta 0-1 en recámara o miorrepeticiones; 60-90 s)
@@ -112,7 +112,7 @@ Rueda abdominal: 1 × 8-12 con 2 en recámara, miorrepeticiones en la última (o
 
 Día 4: Remo · 50 min
 Carrera: calentamiento 10 min (como el día 1)
-Movilidad dinámica de pierna: calentamiento 2 min (como el día 1)
+Movilidad dinámica de torso: calentamiento 2 min (de pie y sin pausas: círculos de brazos, 10 en cada sentido; palo, barra vacía o toalla por encima de la cabeza de delante atrás, 10; giros de tronco con el palo en los hombros, 10 por lado; y bisagra de cadera sin peso, 8, porque se rema inclinado)
 Remo con barra: calentamiento 1 × 5 al 30 % + calentamiento 1 × 2 al 70 % + máxima 1-2 según tu 1RM + 2 × 3-5 al 80 % con 2 en recámara (como la sentadilla)
 Curl martillo: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)
 Extensión de tríceps sobre la cabeza: 1 × 8-12 con 2 en recámara, serie descendente en la última (como el día 2)

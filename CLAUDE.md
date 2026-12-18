@@ -2262,3 +2262,14 @@ Esquema v45 (`sesiones[].ejercicios[].opcional` y `.saltado`, los dos opcionales
 - 0.100.1 (12-12-2026): «Fuerza mínima, 4 días» versión 3: opcionales de los días 2 y 4, por este orden: dominadas en
   racimo 4 × 1-2, flexiones 1 × 8-15 con miorrepeticiones (con disco si pasa de 15) y pájaro. El descanso entre racimos
   pasa de 50 a 45 s (`tipoDescanso`).
+
+## 0.101.0 (18-12-2026): dónde entra un ejercicio añadido y calentamiento de torso
+
+- «+ Añadir ejercicio» en el entreno pregunta «¿Dónde lo pones?» encima de la lista (`dondeAnadir` en sesion.js; opción
+  `cabecera` de `elegirEjercicio` en selector-ejercicios.js): «Después del actual» (propuesto en cuanto hay algo apuntado;
+  el actual es el que ves de uno en uno o, viéndolos todos, el último con series hechas), «Al final» (propuesto si aún no
+  has apuntado nada) y «Elegir posición» (al principio o detrás del que toques). Si estabas a mitad de un ejercicio, sigues
+  en él y un aviso dice dónde ha entrado el nuevo; si no, pasas al nuevo. «Crear ejercicio nuevo» sigue poniéndolo al final.
+- «Fuerza mínima, 4 días» versión 4: los días 2 (banca) y 4 (remo) calientan con «Movilidad dinámica de torso» (círculos
+  de brazos, palo por encima de la cabeza, giros de tronco; el día 4, además, bisagra de cadera); los días 1 y 3 siguen con
+  la de pierna.

@@ -2552,11 +2552,24 @@ export function vistaSesion(contenedor, { id }) {
 
   // -------------------------------------------------------------------------
 
-  function anadirEjercicio(ej) {
+  // `donde`: índice en el que entra (por defecto, al final). Si estabas a mitad de un ejercicio, lo sigues
+  // viendo; si no, pasas al nuevo.
+  function anadirEjercicio(ej, donde = null) {
+    const antes = estado.datos().sesiones.find((x) => x.id === id);
+    const viendo = posicion != null ? antes?.ejercicios[posicion] : null;
+    const aMedias = Boolean(viendo?.series.some((x) => x.hecha) && viendo.series.some((x) => !x.hecha));
+    let indice = 0;
     cambiarSesion((s, datos) => {
-      s.ejercicios.push(entradaDeEjercicio(datos, ej, { excluirSesion: id }));
+      indice = donde == null ? s.ejercicios.length : Math.max(0, Math.min(donde, s.ejercicios.length));
+      s.ejercicios.splice(indice, 0, entradaDeEjercicio(datos, ej, { excluirSesion: id }));
     });
-    if (posicion != null) irA(sesion.ejercicios.length - 1);
+    if (posicion == null) return;
+    if (!aMedias) { irA(indice); return; }
+    irA(indice <= posicion ? posicion + 1 : posicion);
+    // Sigues en el que estabas: que se sepa dónde ha entrado el nuevo.
+    const lista = estado.datos().sesiones.find((x) => x.id === id)?.ejercicios ?? [];
+    const previo = d.ejercicios.find((e) => e.id === lista[indice - 1]?.ejercicioId)?.nombre;
+    aviso(indice === lista.length - 1 ? `${ej.nombre}: al final` : previo ? `${ej.nombre}: después de ${previo}` : `${ej.nombre}: el primero`);
   }
 
   // «+ Serie» mete la siguiente serie de la plantilla del ejercicio: si ya
@@ -2621,24 +2634,62 @@ export function vistaSesion(contenedor, { id }) {
       fn: () => cambiarSesion((s) => { s.ejercicios.splice(i, 0, quitada); }) } });
   }
 
+  // «¿Dónde lo pones?», arriba de la lista para añadir (Dan, 18-12-2026): después del que estás haciendo (lo
+  // propuesto en cuanto has apuntado algo), al final (lo propuesto si aún no has empezado) o detrás del que elijas.
+  // El que estás haciendo: el que ves de uno en uno o, viéndolos todos, el último con alguna serie hecha. Sin nada
+  // apuntado aún, lo propuesto es «Al final».
+  function dondeAnadir() {
+    const lista = sesion.ejercicios;
+    const nombre = (i) => d.ejercicios.find((e) => e.id === lista[i]?.ejercicioId)?.nombre ?? 'Ejercicio';
+    const ultimoHecho = lista.findLastIndex((x) => x.series.some((y) => y.hecha));
+    const actual = posicion ?? (ultimoHecho >= 0 ? ultimoHecho : null);
+    // Si el que estás haciendo es el último, «después» y «al final» son lo mismo: sobra el botón.
+    const conDespues = actual != null && actual < lista.length - 1;
+    let eleccion = conDespues && algoHecho ? 'despues' : 'final';
+    let tras = null;   // con «Elegir posición»: detrás de cuál (-1 = al principio)
+    const indice = () => (eleccion === 'despues' ? actual + 1 : eleccion === 'tras' ? tras + 1 : null);
+    if (!lista.length) return { nodo: null, indice };
+    const nodo = h('div', { class: 'donde-anadir' });
+    const elegirPosicion = () => {
+      const cerrarLista = modal('¿Detrás de cuál?', h('div', { class: 'lista-selector' },
+        [[-1, 'Al principio'], ...lista.map((_, i) => [i, nombre(i)])].map(([i, texto]) => h('button', {
+          type: 'button', class: `boton-marca${eleccion === 'tras' && tras === i ? ' activo' : ''}`,
+          onclick: () => { cerrarLista(); eleccion = 'tras'; tras = i; pintar(); } }, texto))));
+    };
+    const pintar = () => {
+      const opciones = [conDespues && ['despues', 'Después del actual'], ['final', 'Al final'], ['tras', 'Elegir posición']].filter(Boolean);
+      const explica = eleccion === 'despues' ? `Irá después de ${nombre(actual)}.`
+        : eleccion === 'tras' ? (tras < 0 ? 'Irá el primero.' : `Irá después de ${nombre(tras)}.`) : 'Irá el último.';
+      nodo.replaceChildren(
+        h('p', { class: 'etiqueta-campo' }, '¿Dónde lo pones?'),
+        selector(opciones, eleccion, (v) => { if (v === 'tras') elegirPosicion(); else { eleccion = v; pintar(); } },
+          { titulo: '¿Dónde lo pones?', botones: true, compacto: true }),
+        h('small', { class: 'suave bloque' }, explica));
+    };
+    pintar();
+    return { nodo, indice };
+  }
+
   // Tus ejercicios y, debajo, los de la lista general; si eliges uno de la
   // lista, se pregunta antes de añadirlo a los tuyos.
   function elegirEjercicio() {
     const disponibles = d.ejercicios.filter((e) => !e.archivado).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const donde = dondeAnadir();
     const cerrar = abrirSelector({
       titulo: 'Añadir ejercicio',
+      cabecera: donde.nodo,
       // Primero los de este sitio (o de cualquier sitio); los de otros, al final.
       mios: [...disponibles.filter((e) => ejercicioEnSede(e, sesion.sedeId)),
         ...disponibles.filter((e) => !ejercicioEnSede(e, sesion.sedeId))],
       marcarMio: (e) => (sesion.ejercicios.some((x) => x.ejercicioId === e.id) && 'Ya añadido')
         || (!ejercicioEnSede(e, sesion.sedeId) && `Es de ${nombreSede(d, e.sedeId)}`),
-      alElegirMio: anadirEjercicio,
+      alElegirMio: (e) => anadirEjercicio(e, donde.indice()),
       // Uno de la lista general entra directo (auditoría del 11-11-2026: la pregunta «no está en tus
       // ejercicios, ¿lo añado?» sobraba; en Hevy se toca y ya está).
       alElegirCatalogo: (x) => {
         const nuevo = ejercicioDesdeCatalogo(x);
         estado.cambiar((datos) => { datos.ejercicios.push(nuevo); });
-        anadirEjercicio(nuevo);
+        anadirEjercicio(nuevo, donde.indice());
       },
       pie: h('a', { class: 'boton secundario', href: `#/ejercicio/nuevo/para/${id}`, onclick: () => cerrar() },
         'Crear ejercicio nuevo'),

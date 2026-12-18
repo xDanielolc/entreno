@@ -241,7 +241,7 @@ export function ejercicioDesdeCatalogo(x) {
 // Ventana para elegir un ejercicio: primero los tuyos y después, si se pide,
 // los del catálogo que aún no tienes.
 export function elegirEjercicio({
-  titulo = 'Elegir ejercicio', mios = [], conCatalogo = true, marcarMio, alElegirMio, alElegirCatalogo, pie,
+  titulo = 'Elegir ejercicio', mios = [], conCatalogo = true, marcarMio, alElegirMio, alElegirCatalogo, pie, cabecera,
   etiquetaCatalogo = '+ Añadir',
 }) {
   const nombresMios = new Set(mios.map((e) => normalizar(e.nombre)));
@@ -272,6 +272,7 @@ export function elegirEjercicio({
   };
 
   const cerrar = modal(titulo, h('div', {},
+    cabecera,
     barraFiltros(pintar, { placeholder: conCatalogo && mios.length ? 'Buscar entre los tuyos y la lista general' : 'Buscar' }),
     zona,
     pie));
