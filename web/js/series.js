@@ -79,7 +79,7 @@ export function textoPlan(plan, ej = null) {
 export function nombreRegla(plan) {
   const p = plan.progresion ?? {};
   if (plan.calentamiento || plan.tipo === 'calentamiento') return 'Calentamiento: no progresa';
-  if (p.tipo === 'carga' && !p.porRM && (p.objetivoEsfuerzo ?? plan.objetivoEsfuerzo)?.[1] <= 2) return 'Serie máxima: mide tu 1RM';
+  if (p.tipo === 'carga' && !p.porRM && (p.objetivoEsfuerzo ?? plan.objetivoEsfuerzo)?.[1] <= 2) return 'Racimo: pocas, lejos del fallo';
   if (p.tipo === 'bilbo') return 'Ciclo: el peso sube cada sesión';
   if (p.tipo === 'programa') return 'Programa clásico';
   if (p.tipo === 'maximo-trabajo') return 'Máximo trabajo';

@@ -138,6 +138,12 @@ export function sugerenciaSerie(datos, ejercicio, plan, { excluirSesion, rmHoy =
 
   if (prog.tipo === 'carga') {
     const [, max] = prog.objetivoEsfuerzo || plan.objetivoEsfuerzo || [];
+    // Racimos («dominadas en racimo 4 × 1-2», lejos del fallo): no progresan. El mismo peso y el máximo del rango
+    // (Dan, 18-12-2026: le salían «llegaste arriba, sube el peso», sin lastre y con 1 en gris).
+    if (ultima && esRacimo(plan)) {
+      return { ...base, rango: prog.objetivoEsfuerzo ?? plan.objetivoEsfuerzo, recamaraMin: prog.recamaraMin ?? null,
+        racimo: true, carga: ultima.serie.carga, esfuerzoObjetivo: max ?? null };
+    }
     if (!ultima) {
       // Sin historial de esta serie: si hay un 1RM (de otras series o puesto
       // a mano), el peso es el que da el máximo del rango con la recámara
@@ -344,7 +350,9 @@ export function pesoDePlan(datos, ejercicio, plan, rm, { excluirSesion = null } 
   const prog = plan.progresion ?? {};
   if (!(rm > 0)) return null;
   if (prog.porRM?.fija === 'pct') {
-    const peso = aPesoDisponible(ejercicio, (rm * prog.porRM.valor) / 100, { rm, calentamiento: Boolean(plan.calentamiento) });
+    // Las bajadas, con el 1RM que dan tus bajadas recientes si es menor que el de tus máximas.
+    const base = esBajada(plan) ? rmParaBajadas(datos, ejercicio, rm, { excluirSesion }).valor : rm;
+    const peso = aPesoDisponible(ejercicio, (base * prog.porRM.valor) / 100, { rm, calentamiento: Boolean(plan.calentamiento) });
     return esBajada(plan) ? corregidoPorRecamara(datos, ejercicio, plan, peso, { excluirSesion }) : peso;
   }
   const reps = prog.porRM?.valor ?? prog.objetivoEsfuerzo?.[1];
@@ -354,6 +362,50 @@ export function pesoDePlan(datos, ejercicio, plan, rm, { excluirSesion = null } 
   return peso > 0 ? aPesoDisponible(ejercicio, peso, { rm }) : null;
 }
 
+// El 1RM que dan tus series de bajada (Dan, 18-12-2026: banca con un 1RM de 122,6 por sus máximas y la bajada al 80 %
+// se quedaba en 97,5 × 2). Por cada una de las 3 últimas sesiones con bajadas (8 semanas, sin el entreno en curso
+// ni lo de los Excel), la mejor bajada sin tramos y con la recámara apuntada; la media de esas sesiones. Es el 1RM
+// con el que de verdad rinden tus bajadas, con el cansancio de la máxima dentro: se calibra solo con tu historial.
+export function rmDeBajadas(datos, ejercicio, { excluirSesion = null, semanas = 8 } = {}) {
+  const desde = new Date(Date.now() - semanas * 7 * 86_400_000);
+  const corte = `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, '0')}-${String(desde.getDate()).padStart(2, '0')}`;
+  const porSesion = new Map();
+  for (const x of seriesDeEjercicio(datos, ejercicio.id, { excluirSesion })) {
+    if (x.sesion.fecha < corte || x.sesion.estado === 'en-curso' || x.sesion.origen === 'importado-excel') continue;
+    const plan = (ejercicio.series ?? []).find((p) => p.id === x.serie.planId);
+    if (!esBajada(plan) || x.serie.tramos?.length || x.serie.recamara == null || !(x.serie.esfuerzo > 0) || !(x.serie.carga > 0)) continue;
+    const rm = rmSinTramos(datos, ejercicio, x.serie);
+    if (!rm) continue;
+    const antes = porSesion.get(x.sesion.id);
+    if (!antes || rm > antes.valor) porSesion.set(x.sesion.id, { valor: rm, fecha: x.sesion.fecha, serie: x.serie });
+  }
+  const ultimas = [...porSesion.values()].sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0)).slice(0, MAXIMAS_QUE_CUENTAN);
+  if (!ultimas.length) return null;
+  return { valor: redondear(ultimas.reduce((t, x) => t + x.valor, 0) / ultimas.length, 1), sesiones: ultimas };
+}
+// El 1RM con el que se ponen las bajadas: el de tus máximas (`rm`) o, si es menor, el de tus bajadas recientes.
+export function rmParaBajadas(datos, ejercicio, rm, opciones = {}) {
+  const bajadas = rmDeBajadas(datos, ejercicio, opciones);
+  if (bajadas && rm > 0 && bajadas.valor < rm - 0.05) return { valor: bajadas.valor, deBajadas: true, maximas: rm, sesiones: bajadas.sesiones };
+  return { valor: rm, deBajadas: false };
+}
+// Hacia abajo, al peso que se puede poner (en la barra, de 2,5 en 2,5; en una máquina, su placa): nunca se pasa.
+export function aPesoPorDebajo(ejercicio, kg) {
+  if (!(kg > 0)) return null;
+  const pesos = ejercicio?.pesosMaquina?.length ? [...ejercicio.pesosMaquina].sort((a, b) => a - b) : null;
+  if (pesos) return [...pesos].reverse().find((p) => p <= kg + 0.01) ?? pesos[0];
+  const paso = pasoDe(ejercicio);
+  const peso = redondear(Math.floor((kg + 1e-6) / paso) * paso, 2);
+  const minimo = pesoMinimoDe(ejercicio);
+  return minimo > 0 ? Math.max(minimo, peso) : peso;
+}
+
+// Racimos: series de 1-2 repeticiones sin % del 1RM (las dominadas de Dan). Descansan 45 s y no suben el peso.
+export function esRacimo(plan) {
+  const prog = plan?.progresion ?? {};
+  const max = (prog.objetivoEsfuerzo ?? plan?.objetivoEsfuerzo)?.[1];
+  return prog.tipo === 'carga' && !prog.porRM && !plan.calentamiento && max > 0 && max <= 2;
+}
 // Series de bajada: «3 × 3-5 al 80 %», al % del 1RM con un rango de repeticiones.
 export function esBajada(plan) {
   const prog = plan?.progresion ?? {};

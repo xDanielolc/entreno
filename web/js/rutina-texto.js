@@ -15,7 +15,7 @@
 //   |          | Remo con barra | 1 × 20-30 + 2 × 8-10 | Bilbo + normales |
 //
 // Palabras que entiende en las series: Bilbo, máxima, fuerza (2 en
-// recámara), descendente o drop (en la última), ascendente, calentamiento, min / s (tiempo),
+// recámara), descendente o drop (en la última), ascendente, calentamiento, «descanso 3 min», min / s (tiempo),
 // opcional, superserie y «por lado» (o por brazo, por pierna: una serie con
 // cada lado).
 
@@ -39,6 +39,10 @@ const limpiar = (s) => s.replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
 
 // Una pieza de serie: «4 × 8-10», «1 × 1-2», «15 min», «máxima 1-2», «Bilbo».
 function analizarPieza(texto, tipoTexto = '', comoTexto = '') {
+  // «descanso 3 min» o «descanso 90 s»: el descanso tras cada una de esas series (y antes de la primera, si van
+  // detrás de las aproximaciones). Se quita del texto para que el tiempo no se lea como la serie.
+  const desc = texto.match(/descanso\s+(?:de\s+)?(\d+)\s*(min|minutos|seg|s)\b/i);
+  if (desc) texto = texto.replace(desc[0], ' ');
   const t = normalizar(`${texto} ${tipoTexto}`);
   const conComo = normalizar(`${t} ${comoTexto}`);
   const forma = { tipo: 'normal', n: 1, de: null, a: null };
@@ -88,6 +92,7 @@ function analizarPieza(texto, tipoTexto = '', comoTexto = '') {
   if (recamara && forma.tipo !== 'maxima' && forma.tipo !== 'bilbo') forma.recamaraMin = Number(recamara[1]);
   if (forma.de == null && forma.tipo !== 'bilbo') return null;
   if (forma.de != null && forma.a != null && forma.de > forma.a) [forma.de, forma.a] = [forma.a, forma.de];
+  if (desc) forma.descanso = Number(desc[1]) * (/min/i.test(desc[2]) ? 60 : 1);
   return forma;
 }
 

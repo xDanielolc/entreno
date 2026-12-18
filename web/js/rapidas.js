@@ -61,6 +61,7 @@ export function repsAscendentes(de, a, n) {
 // el otro, seguidas, y cada lado guarda lo suyo (`plan.lado`).
 export function crearPlanesRapidos(datos, ej, forma) {
   const planes = planesRapidos(datos, ej, forma);
+  if (forma.descanso > 0) for (const p of planes) p.descansoSegundos = forma.descanso;
   if (!forma.porLado) return planes;
   return planes.flatMap((p) => [{ ...p, lado: 'izquierda' },
     { ...structuredClone(p), id: `pl_${Math.random().toString(36).slice(2, 9)}`, lado: 'derecha' }]);

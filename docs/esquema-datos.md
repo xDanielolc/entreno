@@ -517,6 +517,10 @@ El paso 3 no es opcional. Es la red de seguridad.
 - **v43 (0.94.9).** `perfil.pantallaEncendida` (opcional, booleano): con un entreno en curso y la app delante, la
   pantalla no se apaga (Wake Lock, `pantalla.js`). Sin él, encendida; `false` la deja apagarse.
 
+- **v46 (0.102.0).** En las series de bajada de una sesión, `bajadaCorregida` (opcional): la app bajó su peso porque
+  la bajada anterior de la misma regla se quedó por debajo del rango. `{ desde, rm, pct, previa: { carga, esfuerzo,
+  recamara } }`: el peso que tenía, el 1RM que dio la anterior, el % aplicado y lo que se hizo en la anterior.
+
 ---
 
 ## 10. Sincronización entre el móvil y Drive
@@ -750,3 +754,4 @@ Desde la 0.96.2 (antes había un fallo por el que se perdían cambios, ver CLAUD
   «no se sabe», no cero). Los tests de antes no lo llevan. Los 12 primeros de
   Dan (hasta el 08-11-2026) se hicieron entre 8 y 28 min después de levantarse;
   desde el 09-11 van a los 45 o más: no son comparables entre sí sin separarlos.
+

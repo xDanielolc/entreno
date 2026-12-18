@@ -125,9 +125,9 @@ export function empezarDia(rutina, dia, crearSerie) {
       rutinaId: rutina.id, diaRutinaId: dia.id, estado: 'en-curso',
       inicio: new Date().toISOString(), fin: null, ejercicios: [], notas: '', borrada: null,
     };
-    // Los opcionales, al final del día y en su orden: así nunca le quitan fuerzas a lo obligatorio.
-    const enOrden = [...dia.ejercicios.filter((x) => !x.opcional), ...dia.ejercicios.filter((x) => x.opcional)];
-    for (const item of enOrden) {
+    // Cada ejercicio en su sitio, también los opcionales (Dan, 18-12-2026: las dominadas opcionales van justo después
+    // del básico, antes del curl y el tríceps).
+    for (const item of dia.ejercicios) {
       const ej = datos.ejercicios.find((e) => e.id === item.ejercicioId);
       if (!ej || ej.archivado) continue;
       const planes = planesDeItem(ej, item);

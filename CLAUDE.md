@@ -2273,3 +2273,26 @@ Esquema v45 (`sesiones[].ejercicios[].opcional` y `.saltado`, los dos opcionales
 - «Fuerza mínima, 4 días» versión 4: los días 2 (banca) y 4 (remo) calientan con «Movilidad dinámica de torso» (círculos
   de brazos, palo por encima de la cabeza, giros de tronco; el día 4, además, bisagra de cadera); los días 1 y 3 siguen con
   la de pierna.
+
+## Ronda 0.102.0 (18-12-2026): bajadas que se corrigen solas, opcionales en su sitio y descansos
+
+Esquema v46 (`serie.bajadaCorregida`, opcional).
+- **Bajadas** (`esBajada`): el peso sale de `rmParaBajadas()` (calculos.js): el 1RM de las máximas o, si es menor, la
+  media de la mejor bajada de cada una de las 3 últimas sesiones (`rmDeBajadas`, sin tramos y con recámara apuntada;
+  8 semanas). Solo baja el 1RM, nunca lo sube. En su banca habría dado 87,5 / 90 / 92,5 kg el 26-11, 11-12 y 18-12 en
+  vez de 95 / 97,5 / 97,5. En el entreno, si una bajada se queda por debajo del rango (con cualquier recámara), la
+  siguiente de la misma regla baja sola al 80 % del 1RM que da esa serie, hacia abajo al disco (`aPesoPorDebajo`), con
+  una línea que dice por qué (`bajadaTrasLaAnterior`, `lineaBajadaCorregida` en sesion.js); si corriges la anterior,
+  vuelve el peso de antes. `propuestaPorRMDeHoy` ya no sale en las bajadas.
+- **Racimos** (`esRacimo`: doble progresión de 1-2 sin % del 1RM, sus dominadas): no progresan; el mismo peso y el
+  máximo del rango (antes «llegaste arriba, sube el peso» con 1 en gris y sin lastre). La regla se llama «Racimo:
+  pocas, lejos del fallo», no «Serie máxima».
+- **Opcionales en su sitio**: `empezarDia` respeta el orden del día (antes los ponía al final).
+- «Fuerza mínima, 4 días» versión 6: días 1 y 3 básico → militar → curl femoral → opcionales; días 2 y 4 básico →
+  dominadas y flexiones (opcionales) → curl martillo → tríceps → pájaro (opcional) (multiarticulares antes, Nunes
+  2020). Descansos: 3 min en el básico (antes de la máxima, tras ella y entre bajadas), 2 min en el militar, 75 s en
+  los accesorios (el de siempre por tipo), aproximaciones seguidas.
+- Lector de rutinas: «descanso 3 min» o «descanso 90 s» en una pieza → `plan.descansoSegundos`; al actualizar una
+  rutina, la serie que se reutiliza toma el descanso nuevo. El descanso antes de la primera serie de trabajo es el de
+  esa serie. OJO, sin tocar: «según» hace que la máxima se lea con `tiempo: true` y 2-2 (la regex de tiempo casa «seg»
+  de «según»); funciona porque la máxima no usa esos campos.

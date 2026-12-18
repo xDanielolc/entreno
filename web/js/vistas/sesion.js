@@ -6,7 +6,7 @@ import { crearPlanesRapidos } from '../rapidas.js';
 import { nombreRegla, planesDeItem, seriesDesdePlan } from '../series.js';
 import {
   aPesoDisponible, cargaCorporal, cargaDesdeLectura, conMancuernas, recamaraBilbo, repsMaxBilbo, unLado, esfuerzoTotal, formatearNumero,
-  esBajada, esMaxima, pasoDe, pesoDePlan, recamaraPorDefectoDe, records, redondear, rmDelEjercicio, rmDeReferencia, seriesDeEjercicio, sugerenciaSerie, trabajoSerie, tramosPropuestos, usaTramos,
+  aPesoPorDebajo, esBajada, esMaxima, pasoDe, pesoDePlan, rmParaBajadas, recamaraPorDefectoDe, records, redondear, rmDelEjercicio, rmDeReferencia, seriesDeEjercicio, sugerenciaSerie, trabajoSerie, tramosPropuestos, usaTramos,
 } from '../calculos.js';
 import { modeloDe, pesoParaReps, repsParaIgualar, rmDeSerie } from '../formula1rm.js';
 import { guiaTrasPrueba, marcarVista, pintarGuia, pista } from './tutorial.js';
@@ -271,7 +271,7 @@ export function vistaSesion(contenedor, { id }) {
   function barraEntreno() {
     const n = sesion.ejercicios.length;
     const ultimo = posicion == null || posicion >= n - 1;
-    // Los opcionales (al final) no hacen falta para terminar: «Desliza para terminar» sale ya en el último obligatorio.
+    // Los opcionales (vayan donde vayan) no hacen falta para terminar: «Desliza para terminar» sale ya en el último obligatorio.
     const ultimoObligatorio = sesion.ejercicios.findLastIndex((x) => !x.opcional);
     const enOpcionales = posicion != null && posicion > ultimoObligatorio;
     const todoHecho = sesion.ejercicios.length > 0 && sesion.ejercicios.every((x) => x.opcional || x.series.every((s) => s.hecha));
@@ -942,8 +942,16 @@ export function vistaSesion(contenedor, { id }) {
       return lista;
     }
     if (prog.tipo === 'carga' && esBajada(plan)) {
-      lista.push(`Serie de bajada: el peso es el ${prog.porRM.valor} % de tu 1RM${rm ? ` (${n(Math.round(rm.valor))} kg${deDonde})` : ''} y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}.`);
-      lista.push('Es normal que de una serie a otra salgan menos repeticiones por el cansancio: dentro del rango está bien. A mitad del ejercicio la app no sube el peso; solo te propone bajarlo si una serie acaba con 0-1 en recámara por debajo del rango, y tú decides.');
+      const pb = rm ? rmParaBajadas(d, ej, rm.valor, { excluirSesion: id }) : null;
+      if (pb?.deBajadas) {
+        lista.push(`Serie de bajada: el peso es el ${prog.porRM.valor} % de ${n(Math.round(pb.valor))} kg y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}. `
+          + `Tus máximas dan un 1RM de ${n(Math.round(pb.maximas))} kg, pero tus bajadas de ${pb.sesiones.length === 1 ? 'la última sesión' : `las ${pb.sesiones.length} últimas sesiones`} `
+          + `rinden como con ${n(Math.round(pb.valor))}: con el cansancio de la máxima, ese es el que vale para ellas. Se ajusta solo con lo que apuntas.`);
+      } else {
+        lista.push(`Serie de bajada: el peso es el ${prog.porRM.valor} % de tu 1RM${rm ? ` (${n(Math.round(rm.valor))} kg${deDonde})` : ''} y pide ${tr} repeticiones${rec ? ` dejando ${rec} en recámara` : ''}.`);
+      }
+      lista.push('Es normal que de una serie a otra salgan menos repeticiones por el cansancio: dentro del rango está bien. A mitad del ejercicio la app no sube el peso; si una bajada se queda por debajo del rango, la siguiente baja sola al '
+        + `${prog.porRM.valor} % del 1RM que da esa serie, hacia abajo.`);
       lista.push('Entre sesiones, la recámara corrige el peso: si todas las series llegaron al tope del rango con 3 o más en recámara, la próxima vez un salto más; si alguna se quedó por debajo, se repite el peso, y dos sesiones seguidas así, un salto menos.');
       return lista;
     }
@@ -1237,6 +1245,27 @@ export function vistaSesion(contenedor, { id }) {
       const plan = (e.series || []).find((p) => p.id === serie.planId);
       if (!plan) return;
       const prog = plan.progresion ?? {};
+      // Bajadas: si la anterior de esta regla se quedó por debajo del rango (con la recámara que fuera), esta baja sola
+      // al % del 1RM que da aquella, redondeando hacia abajo (Dan, 18-12-2026). Si corriges la anterior y ya no hace
+      // falta, vuelve al peso de antes.
+      if (esBajada(plan)) {
+        const corr = bajadaTrasLaAnterior(datos, e, entrada, j, serie, plan);
+        const desde = serie.bajadaCorregida?.desde ?? serie.carga;
+        if (corr && (desde == null || corr.peso < desde - 0.01)) {
+          if (serie.carga === corr.peso && serie.bajadaCorregida?.rm === corr.rm) return;
+          cambio = true;
+          if (aplicar) {
+            serie.bajadaCorregida = { desde, rm: corr.rm, pct: corr.pct, previa: corr.previa };
+            serie.carga = corr.peso;
+          }
+          return;
+        }
+        if (serie.bajadaCorregida) {
+          cambio = true;
+          if (aplicar) { serie.carga = serie.bajadaCorregida.desde; delete serie.bajadaCorregida; }
+          return;
+        }
+      }
       const rm = rmDelEjercicio(datos, e, { sesion: s, antesDe: { i, j } });
       if (!rm) return;
       if (prog.tipo === 'bilbo' && prog.sobre !== 'esfuerzo' && serie.cicloN == null) {
@@ -1294,6 +1323,21 @@ export function vistaSesion(contenedor, { id }) {
   function ultimaDe(ej, serie) {
     const plan = planDe(ej, serie);
     return plan ? sugerenciaSerie(d, ej, plan, { excluirSesion: id }).ultima?.serie ?? null : null;
+  }
+
+  // La bajada anterior de la misma regla, ya hecha y con la recámara apuntada, que acabó por debajo del rango: el peso
+  // de esta sale del % del 1RM que da aquella, hacia abajo. Si no toca corregir, null.
+  function bajadaTrasLaAnterior(datos, e, entrada, j, serie, plan) {
+    const prog = plan.progresion;
+    const [min] = prog.objetivoEsfuerzo ?? [];
+    const previa = entrada.series.slice(0, j).reverse().find((x) => x.hecha && x.tipo !== 'calentamiento' && mismaReglaEn(e, x, serie));
+    if (!previa || previa.tramos?.length || !(previa.carga > 0) || !(previa.esfuerzo > 0) || previa.recamara == null) return null;
+    if (min == null || esfuerzoTotal(previa) >= min) return null;
+    const rm = rmDeSerie(datos, e, previa, esfuerzoTotal(previa));
+    if (!(rm > 0)) return null;
+    const peso = aPesoPorDebajo(e, (rm * prog.porRM.valor) / 100);
+    if (!(peso > 0)) return null;
+    return { peso, rm: redondear(rm, 1), pct: prog.porRM.valor, previa: { carga: previa.carga, esfuerzo: previa.esfuerzo, recamara: previa.recamara } };
   }
 
   function reajustarDebajo(ej, i) {
@@ -1383,6 +1427,7 @@ export function vistaSesion(contenedor, { id }) {
       toca && olvidoRecamara(ej, entrada, i, j),
       enCurso && entrada && otraSola(ej, entrada, i, j, serie),
       toca && propuestaPorRMDeHoy(ej, entrada, i, j, serie),
+      !serie.hecha && serie.bajadaCorregida && lineaBajadaCorregida(ej, serie),
       lineaSugerencia(ej, serie, entrada, j, i),
       !cabeceraAbajo && cabeceraSerie(ej, i, j, serie, entrada),
       lado && h('div', { class: 'lado-arriba' }, h('span', { class: `insignia-lado ${lado}` }, lado === 'izquierda' ? 'Lado izquierdo' : 'Lado derecho')),
@@ -1446,6 +1491,18 @@ export function vistaSesion(contenedor, { id }) {
       }, { clase: 'pequeno' }));
   }
 
+  // «Bajada a 90 kg: la anterior (97,5 × 2, dejando 2) se quedó por debajo de 3-5 y rinde como un 1RM de 115…».
+  function lineaBajadaCorregida(ej, serie) {
+    const c = serie.bajadaCorregida;
+    const n = formatearNumero;
+    const plan = planDe(ej, serie);
+    const r = plan?.progresion?.objetivoEsfuerzo;
+    return h('p', { class: 'nota-bajada' },
+      `Bajada a ${n(serie.carga)} kg: la anterior (${n(c.previa.carga)} × ${n(c.previa.esfuerzo)}, dejando ${n(c.previa.recamara)}) `
+      + `se quedó por debajo de ${r ? (r[0] === r[1] ? n(r[0]) : `${n(r[0])}-${n(r[1])}`) : 'su rango'} y rinde como un 1RM de ${n(Math.round(c.rm * 2) / 2)} kg; `
+      + `el ${c.pct} % de eso, hacia abajo.`);
+  }
+
   // Si la serie anterior da otro 1RM hoy, la app propone el peso que saldría
   // con él (a la baja, o al alza en doble progresión si llegaste arriba del
   // rango); tú decides. Las series que siguen tu 1RM ya suben solas.
@@ -1454,7 +1511,7 @@ export function vistaSesion(contenedor, { id }) {
       || serie.cargaAMano || !(serie.carga > 0) || ej.esfuerzo?.tipo !== 'repeticiones' || ej.carga?.tipo !== 'peso') return null;
     const plan = planDe(ej, serie);
     const prog = plan?.progresion;
-    if (prog?.tipo !== 'carga') return null;
+    if (prog?.tipo !== 'carga' || esBajada(plan)) return null;
     // Solo se propone BAJAR, y solo si la serie anterior de esta misma regla
     // acabó por debajo del rango con 0-1 en recámara (borrador 14). Subir,
     // nunca a mitad del ejercicio: las subidas van a la sesión siguiente.
@@ -2426,7 +2483,7 @@ export function vistaSesion(contenedor, { id }) {
       const lista = estado.datos().sesiones.find((s) => s.id === id)?.ejercicios[i]?.series ?? [];
       const siguiente = lista[lista.findIndex((x) => x.id === serie.id) + 1];
       if (!siguiente || siguiente.tipo === 'calentamiento' || ej.carga?.tipo === 'ninguna') return;
-      arrancarDescanso(DESCANSO_ANTES_DE_PESADA, { texto: 'antes de la primera serie' });
+      arrancarDescanso(planDe(ej, siguiente)?.descansoSegundos ?? DESCANSO_ANTES_DE_PESADA, { texto: 'antes de la primera serie' });
       return;
     }
     descansoTrasSerie = serie?.id ?? null;

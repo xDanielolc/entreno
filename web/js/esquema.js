@@ -5,7 +5,7 @@
 // y se añade una función a MIGRACIONES que convierta de la versión anterior
 // a la nueva. Nunca se modifica una migración ya publicada.
 
-export const VERSION_ACTUAL = 45;
+export const VERSION_ACTUAL = 46;
 
 export const TIPOS_CARGA = {
   peso:         { etiqueta: 'Peso',            unidad: 'kg', descripcion: 'Kilos de barra, mancuernas o máquina' },
@@ -820,6 +820,13 @@ const MIGRACIONES = {
   // rutina) y `saltado` (opcional, booleano: lo saltaste con «Saltar»). No hay nada que convertir.
   44: (datos) => {
     datos.version = 45;
+    return datos;
+  },
+  // v46: en las series de bajada de una sesión, `bajadaCorregida` (opcional: { desde, rm, pct, previa: { carga,
+  // esfuerzo, recamara } }): la app bajó el peso porque la bajada anterior se quedó por debajo del rango. No hay nada
+  // que convertir.
+  45: (datos) => {
+    datos.version = 46;
     return datos;
   },
 };
