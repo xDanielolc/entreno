@@ -2329,3 +2329,11 @@ advertir en el primer ejercicio unilateral y ya, y si quieres lo activas». Esqu
 - En el entreno, el primer ejercicio de fuerza de un solo lado (`unLado`) enseña una vez la pista `lados` (siempre,
   con cualquier nivel) con «actívalo aquí»; «⋯» tiene «X: apuntar cada lado por separado» o «X: los dos lados en una
   serie» para el ejercicio que ves (`cambiarLados` en sesion.js, con Deshacer).
+
+## 0.104.1 (20-12-2026): la historia de esta noche
+
+Hecho por la conversación del sueño. Dan pidió que la app, y no él, lleve la cuenta de «una historia nueva cada noche,
+sin repetir la de anoche». En Sueño → Audios → Historias, arriba sale «Esta noche toca» con su botón: la que ya suena
+esta noche si la hay; si no, la primera sin escuchar; si las ha oído todas, la que hace más noches que no oye. Cada
+historia dice «La escuchaste anoche / hace N noches / Aún no la has escuchado», sacado de udioVersion del diario.
+Las noches se cuentan respecto a la próxima (de 5:00 a 17:00, la de hoy). Sin cambios de esquema.

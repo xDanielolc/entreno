@@ -88,11 +88,48 @@ const GRUPOS_AUDIOS = [
   ['ilusiones', 'Ilusiones'],
 ];
 const NOTA_GRUPO = {
-  historias: 'Cada uno es una historia distinta, con la misma técnica de fondo y las mismas sugestiones para después. Ve rotándolos por noches, sin repetir el de la noche anterior.',
+  historias: 'Cada uno es una historia distinta, con la misma técnica de fondo y las mismas sugestiones para después. Ve rotándolos por noches, sin repetir el de la noche anterior: arriba tienes la que toca, la que hace más que no escuchas.',
   anteriores: 'Los de las dos primeras tandas. Del 1 al 4 la sugestión es la misma grabación, y del 5 al 7 otra más larga, también igual en los tres.',
   ilusiones: 'Sentado y despierto. Al terminar, las cuatro notas van al diario.',
 };
 let grupoAudios = null;
+
+// Cuándo sonó cada historia por última vez y cuál toca esta noche (20-12-2026:
+// Dan pidió que fuera la app, y no él, quien lleve la cuenta de «sin repetir la
+// de la noche anterior»). Se cuenta en noches respecto a la noche que viene: de
+// 5:00 a 17:00 la próxima noche es la de hoy (y la entrada de hoy es la de
+// anoche); el resto del tiempo, la de `fechaDeLaNoche()`.
+const DIA_MS = 86_400_000;
+function fechaProximaNoche(ahora = new Date()) {
+  const h = ahora.getHours();
+  if (h >= 5 && h < 17) return fechaDeLaNoche(new Date(ahora.getTime() + DIA_MS));
+  return fechaDeLaNoche(ahora);
+}
+const nochesEntre = (desde, hasta) => Math.round((new Date(`${hasta}T12:00:00`) - new Date(`${desde}T12:00:00`)) / DIA_MS);
+
+function ultimasEscuchas() {
+  const ultima = new Map();
+  for (const e of estado.datos().diario ?? []) {
+    if (e.audioVersion == null || !e.fecha) continue;
+    const previa = ultima.get(e.audioVersion);
+    if (!previa || e.fecha > previa) ultima.set(e.audioVersion, e.fecha);
+  }
+  const ref = fechaProximaNoche();
+  return (a) => (ultima.has(a.version) ? nochesEntre(ultima.get(a.version), ref) : null);
+}
+
+// La que toca: la que ya suena esta noche, si la hay; si no, la primera que
+// aún no ha escuchado; si las ha oído todas, la que hace más noches que no oye.
+function historiaDeEstaNoche(hace) {
+  const historias = audiosDelGrupo('historias');
+  return historias.find((a) => hace(a) === 0)
+    ?? historias.find((a) => hace(a) == null)
+    ?? [...historias].sort((a, b) => hace(b) - hace(a))[0];
+}
+
+const textoHace = (n) => (n == null ? 'Aún no la has escuchado.' : n === 0 ? 'Puesta esta noche.'
+  : n === 1 ? 'La escuchaste anoche.' : `La escuchaste hace ${n} noches.`);
+
 const grupoDe = (a) => (a?.tipo === 'ilusiones' ? 'ilusiones' : a?.historia ? 'historias' : 'anteriores');
 const audiosDelGrupo = (g) => AUDIOS.filter((a) => grupoDe(a) === g);
 const grupoVisible = () => (grupoAudios && audiosDelGrupo(grupoAudios).length ? grupoAudios
@@ -101,6 +138,9 @@ const grupoVisible = () => (grupoAudios && audiosDelGrupo(grupoAudios).length ? 
 export function vistaAudios(contenedor) {
   const pintar = () => {
     contenedor.replaceChildren();
+    const hace = ultimasEscuchas();
+    const toca = grupoVisible() === 'historias' ? historiaDeEstaNoche(hace) : null;
+    const extra = (a) => (grupoDe(a) === 'historias' ? { hace: hace(a), toca: a.id === toca?.id } : {});
     anadir(contenedor,
       h('section', { class: 'tarjeta' },
         h('div', { class: 'titulo-con-ayuda' }, h('h2', { class: 'crece' }, 'Audios'),
@@ -116,11 +156,16 @@ export function vistaAudios(contenedor) {
           class: `boton-marca${grupoVisible() === k ? ' activo' : ''}`, 'aria-pressed': String(grupoVisible() === k),
           onclick: () => { grupoAudios = k; pintar(); } }, texto))),
       sonando && grupoDe(audioPorId(sonando.id)) !== grupoVisible() && h('section', { class: 'tarjeta' },
-        h('h2', {}, 'Sonando ahora'), fichaAudio(audioPorId(sonando.id), pintar)),
+        h('h2', {}, 'Sonando ahora'), fichaAudio(audioPorId(sonando.id), pintar, extra(audioPorId(sonando.id)))),
+      // La de esta noche, arriba y con su botón: así no hay que acordarse de
+      // cuál fue la de anoche ni buscarla en la lista.
+      toca && h('section', { class: 'tarjeta' },
+        h('h2', {}, hace(toca) === 0 ? 'La de esta noche' : 'Esta noche toca'),
+        fichaAudio(toca, pintar, extra(toca))),
       h('section', { class: 'tarjeta' },
         h('h2', {}, GRUPOS_AUDIOS.find(([k]) => k === grupoVisible())[1]),
         h('p', { class: 'nota' }, NOTA_GRUPO[grupoVisible()]),
-        ...audiosDelGrupo(grupoVisible()).map((a) => fichaAudio(a, pintar))),
+        ...audiosDelGrupo(grupoVisible()).filter((a) => a.id !== toca?.id).map((a) => fichaAudio(a, pintar, extra(a)))),
       h('p', { class: 'nota centrado' }, `${AUDIOS.length} audios.`));
     contenedor.append(tiraSueno('audios'));
   };
@@ -173,7 +218,7 @@ function barraParaSaltar(a, llena) {
   return zona;
 }
 
-function fichaAudio(a, pintar) {
+function fichaAudio(a, pintar, { hace, toca } = {}) {
   const activo = sonando?.id === a.id;
   const llena = h('div', { class: 'audio-barra-llena', id: `barra-${a.id}`, style: 'width: 0%' });
   const tiempo = h('p', { class: 'nota centrado', id: `tiempo-${a.id}` }, `0:00 de ${reloj(a.duracion)}`);
@@ -238,6 +283,7 @@ function fichaAudio(a, pintar) {
     h('p', { class: 'nota' }, a.descripcion),
     h('p', { class: 'nota suave' }, `Dura ${reloj(a.duracion)}.`
       + (a.sugestion ? ` La sugestión va del ${reloj(a.sugestion[0])} al ${reloj(a.sugestion[1])}.` : '')),
+    grupoDe(a) === 'historias' && h('p', { class: `nota${toca ? '' : ' suave'}` }, textoHace(hace)),
     activo && barraParaSaltar(a, llena),
     activo && tiempo,
     h('button', { type: 'button', id: `poner-${a.id}`, class: `boton grande${activo ? ' secundario' : ''}`, onclick: poner },
