@@ -2337,3 +2337,13 @@ sin repetir la de anoche». En Sueño → Audios → Historias, arriba sale «Es
 esta noche si la hay; si no, la primera sin escuchar; si las ha oído todas, la que hace más noches que no oye. Cada
 historia dice «La escuchaste anoche / hace N noches / Aún no la has escuchado», sacado de udioVersion del diario.
 Las noches se cuentan respecto a la próxima (de 5:00 a 17:00, la de hoy). Sin cambios de esquema.
+
+## 0.105.0 (22-12-2026): la raya del cambio de sitio
+
+Hecho por la conversación de hábitos. Dan quiere saber con qué orden le va mejor un hábito (empezó moviendo Meditar
+detrás de Leer el 19-12). Cada vez que mueves un hábito con las flechas de «Mis hábitos» o con «Pasarlo más tarde», se
+apunta en el propio hábito `historialOrden: [{ desde, tras, base? }]` (`tras` = nombre del hábito de antes, null si va
+el primero; `base` solo en el primero: dónde estaba antes). Varios movimientos el mismo día dejan uno; si vuelve a
+donde estaba, no queda nada. El cuadrante pinta una raya a la izquierda de ese día en esa fila (`td.cambio-orden`), con
+su texto en la etiqueta y en `title`; la leyenda añade «cambió de sitio» solo si hay alguna a la vista, y la ficha del
+hábito lista los cambios. Sin cambio de esquema.

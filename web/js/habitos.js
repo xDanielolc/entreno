@@ -264,10 +264,36 @@ export function pasarMasTarde(datos, idHabito, hoy) {
   const lista = habitosActivos(datos);
   const x = lista.find((z) => z.id === idHabito);
   if (!x) return;
+  const antes = trasDe(datos, idHabito);
   lista.filter((z) => z.id !== idHabito).forEach((z, k) => { z.orden = k; });
   x.orden = lista.length - 1;
   x.masTardeAvisado = hoy;
+  apuntarOrden(datos, idHabito, hoy, antes);
 }
+
+// Cambios de orden (0.105.0, Dan, 22-12-2026): para saber con qué orden le va mejor a un hábito, cada vez que lo
+// mueves se apunta desde qué día y detrás de cuál va: `historialOrden: [{ desde, tras }]` (`tras` = nombre del hábito
+// de antes, o null si va el primero). Sin cambio de esquema. Varios movimientos el mismo día dejan solo el último, y
+// si vuelve a donde estaba no queda nada. El cuadrante pinta una raya ese día. `antes` es `trasDe` antes de moverlo.
+export function trasDe(datos, idHabito) {
+  const lista = habitosActivos(datos);
+  const i = lista.findIndex((z) => z.id === idHabito);
+  return i > 0 ? lista[i - 1].nombre : null;
+}
+export function apuntarOrden(datos, idHabito, hoy, antes) {
+  const x = habitosActivos(datos).find((z) => z.id === idHabito);
+  if (!x) return;
+  const tras = trasDe(datos, idHabito);
+  const previos = (x.historialOrden ?? []).filter((c) => c.desde !== hoy);
+  // Dónde estaba antes de hoy: lo último apuntado de otro día o, si no hay nada, donde estaba al empezar a moverlo.
+  const hoyApuntado = (x.historialOrden ?? []).find((c) => c.desde === hoy);
+  const base = previos.length ? previos.at(-1).tras : hoyApuntado ? hoyApuntado.base : antes;
+  x.historialOrden = tras === base ? previos : [...previos, { desde: hoy, tras, ...(previos.length ? {} : { base }) }];
+  if (!x.historialOrden.length) delete x.historialOrden;
+}
+
+export const cambioDeOrden = (habito, fecha) => (habito.historialOrden ?? []).find((c) => c.desde === fecha) ?? null;
+export const textoOrden = (c) => (c.tras ? `después de «${c.tras}»` : 'el primero');
 
 export function aplazar(aplazados, id, respondidas) {
   return [...aplazados.filter((a) => a.id !== id), { id, marca: respondidas }];

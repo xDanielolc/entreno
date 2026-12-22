@@ -7,7 +7,7 @@ import {
   BLOQUES, DIAS_SEMANA, ENLACES, apuntarHora, horaDe, ordenDelDia, quitarHora, SUBIR_RACHA, SUBIR_TOTAL, TODOS_LOS_DIAS, aplazar, cuenta, cuentas, delDia,
   diaDeHabitos, diaSemana, esEstrellas, estadoDe, faseActual, habitosActivos, leerLista, listoParaSubir, mediaEstrellas,
   minimoDe, pendientes, ponerEscalera, ponerFase, porcentaje, progresoFase, responder, siguienteTarjeta, sumarDias,
-  apuntarLuego, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde, pausadoHoy, pausar, reanudar,
+  apuntarLuego, apuntarOrden, cambioDeOrden, textoOrden, trasDe, diasSeguidosLuego, pasarMasTarde, sugerirMasTarde, pausadoHoy, pausar, reanudar,
   MOTIVOS, apuntarMotivo, elegirFrase, FRASES_NO, listoParaBajar, motivosEntre, BAJAR_DIAS, BAJAR_POR_DEBAJO,
   textoDias, tieneFases, toca, valorDe,
   AUTOS, autoDe, noSeDe, diasSinRellenar, tendencia, resumenDias, PREDEFINIDOS, yaTienePredefinido, UMBRAL_TENDENCIA,
@@ -358,6 +358,7 @@ function cuadrante(d, hoy) {
     titulo = 'Hoy';
   }
   const conPie = modoCuadrante !== 'hoy';
+  const hayCortes = lista.some((x) => dias.some((f) => f <= hoy && cambioDeOrden(x, f)));
   const { porHabito } = cuentas(d, dias[0], dias.at(-1), hoy);
 
   const cabecera = h('tr', {}, h('th', { class: 'habitos-col-nombre' }, ''),
@@ -395,7 +396,8 @@ function cuadrante(d, hoy) {
     h('p', { class: 'suave habitos-leyenda' },
       h('span', { class: 'habitos-muestra si' }), ' sí  ', h('span', { class: 'habitos-muestra no' }), ' no  ',
       h('span', { class: 'habitos-muestra nose' }, '?'), ' no me acuerdo  ',
-      h('span', { class: 'habitos-muestra vacio' }), ' sin apuntar  ', h('span', { class: 'habitos-muestra no-toca' }), ' no toca'),
+      h('span', { class: 'habitos-muestra vacio' }), ' sin apuntar  ', h('span', { class: 'habitos-muestra no-toca' }), ' no toca',
+      hayCortes ? ['  ', h('span', { class: 'habitos-muestra vacio cambio-orden' }), ' cambió de sitio'] : ''),
     h('p', { class: 'suave' }, 'Toca una casilla para cambiarla: sí, no, sin apuntar y, en días pasados, «?» si no te acuerdas. '
       + 'También en los días que no tocan.'));
 }
@@ -416,6 +418,10 @@ function celda(d, x, f, hoy) {
   // Los días que no tocan (o en pausa) siguen rayados, pero se pueden marcar si lo hiciste igual (Dan, 12-12-2026).
   // Lo marcado esos días no entra en el porcentaje.
   const rayado = toca(x, f) ? '' : ' no-toca';
+  // Raya a la izquierda el día en que cambiaste el hábito de sitio (0.105.0).
+  const corte = cambioDeOrden(x, f);
+  const conCorte = corte ? ' cambio-orden' : '';
+  const dichoCorte = corte ? ` · desde este día va ${textoOrden(corte)}` : '';
   const valor = valorDe(d, x, f);
   const noSe = valor == null && noSeDe(d, f, x.id);
   // Al tocar, el valor siguiente de la vuelta: sí, no, sin apuntar; en el alcohol, sus tres respuestas; en las
@@ -438,8 +444,8 @@ function celda(d, x, f, hoy) {
   };
   if (enlace?.estrellas) {
     const clase = valor ? 'estrellas-celda' : noSe ? 'nose' : rayado ? '' : 'vacio';
-    return h('td', { class: `${clase}${rayado}` },
-      h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${valor ? `${valor} de 5` : noSe ? 'no me acuerdo' : 'sin apuntar'}`,
+    return h('td', { class: `${clase}${rayado}${conCorte}` },
+      h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${valor ? `${valor} de 5` : noSe ? 'no me acuerdo' : 'sin apuntar'}${dichoCorte}`,
         onclick: tocar }, valor ? String(valor) : noSe ? '?' : ''));
   }
   const v = estadoDe(d, x, f);
@@ -448,8 +454,9 @@ function celda(d, x, f, hoy) {
   if (hora && (v === 'si' || v === 'no')) texto += ` a las ${hora.slice(11, 16)}`;
   if (enlace && valor) texto = Object.fromEntries(enlace.opciones)[valor] ?? texto;
   if (auto) texto += ' (sale solo)';
+  texto += dichoCorte;
   const clase = v === 'si' ? 'si' : v === 'no' ? 'no' : v === '?' ? 'nose' : rayado ? '' : 'vacio';
-  return h('td', { class: `${clase}${rayado}${auto ? ' auto' : ''}` },
+  return h('td', { class: `${clase}${rayado}${auto ? ' auto' : ''}${conCorte}`, title: corte ? `Desde aquí va ${textoOrden(corte)}` : null },
     h('button', { type: 'button', 'aria-label': `${x.nombre}, ${f}: ${texto}`, onclick: tocar }, v === '?' ? '?' : ''));
 }
 
@@ -488,8 +495,10 @@ function editor(d, hoy) {
     const i = orden.findIndex((z) => z.id === id);
     const j = i + paso;
     if (j < 0 || j >= orden.length) return;
+    const antes = trasDe(y, id);
     [orden[i], orden[j]] = [orden[j], orden[i]];
     orden.forEach((z, k) => { z.orden = k; });
+    apuntarOrden(y, id, hoy, antes);
   });
   const cambiar = (id, fn, opciones) => estado.cambiar((y) => { const z = (y.habitos ?? []).find((w) => w.id === id); if (z) fn(z); }, opciones);
 
@@ -508,6 +517,8 @@ function editor(d, hoy) {
     x.enlace ? '' : h('label', { class: 'campo' }, h('span', { class: 'etiqueta-campo' }, 'Premio (lo que solo te das con este hábito)'),
       h('input', { type: 'text', value: x.premio ?? '', placeholder: 'Ej.: el audiolibro, solo en el gym',
         oninput: (e) => cambiar(x.id, (z) => { z.premio = e.target.value; }, { tecleo: true }) })),
+    x.historialOrden?.length ? h('p', { class: 'nota' }, 'Cambios de sitio: ' + x.historialOrden
+      .map((c) => `desde el ${Number(c.desde.slice(8))}-${c.desde.slice(5, 7)}, ${textoOrden(c)}`).join('; ') + '.') : '',
     editorFases(d, x, hoy, cambiar),
     h('div', { class: 'fila-marcas compacta' }, DIAS_SEMANA.map((letra, k) => {
       const dias = x.dias?.length ? x.dias : TODOS_LOS_DIAS;

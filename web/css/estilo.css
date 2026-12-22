@@ -2567,6 +2567,9 @@ details.como-llegas:not([open]) > summary { font-weight: 500; font-size: .92rem;
 .habitos-cuadrante td.habitos-pct { width: auto; padding: 0 4px; font-weight: 700; font-family: var(--fuente-numeros, inherit); }
 .habitos-muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
 .habitos-leyenda { margin-top: 6px; }
+/* El día en que un hábito cambió de sitio (0.105.0): raya a la izquierda, en el hueco entre días. */
+.habitos-cuadrante td.cambio-orden, .habitos-muestra.cambio-orden { box-shadow: -2px 0 0 var(--acento), -4px 0 0 var(--acento); }
+.habitos-muestra.cambio-orden { margin-left: 4px; }
 .habitos-ficha { text-align: left; }
 
 /* Cambiar o reordenar ejercicios en el entreno (0.94.1): el nombre arriba y los botones debajo, centrados */
