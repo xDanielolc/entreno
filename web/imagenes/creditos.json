@@ -2639,6 +2639,56 @@
    "fuente": "ia",
    "autor": "Gemini",
    "aliasDe": "Remo en polea a la cintura"
+  },
+  "Mariposa con peso": {
+   "archivo": "imagenes/ejercicios/ia/estiramiento-de-aductores-en-mariposa-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/estiramiento-de-aductores-en-mariposa-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini",
+   "aliasDe": "Estiramiento de aductores en mariposa (Baddha Konasana)"
+  },
+  "Jefferson curl": {
+   "archivo": "imagenes/ejercicios/ia/yoga-flexion-de-tronco-de-pie-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/yoga-flexion-de-tronco-de-pie-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini",
+   "aliasDe": "Flexión de tronco de pie (Uttanasana)"
+  },
+  "Jefferson curl con piernas abiertas": {
+   "archivo": "imagenes/ejercicios/ia/yoga-flexion-amplia-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/yoga-flexion-amplia-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini",
+   "aliasDe": "Flexión de tronco en postura amplia (Prasarita Padottanasana)"
+  },
+  "Buenos días con piernas abiertas": {
+   "archivo": "imagenes/ejercicios/ia/buenos-dias-completo.webp",
+   "autor": "Everkinetic",
+   "fuente": "everkinetic",
+   "nombreEnFuente": "barbell-good-mornings",
+   "estatica": "imagenes/ejercicios/ia/buenos-dias-completo-quieta.webp",
+   "animada": true,
+   "completadoCon": "Gemini",
+   "aliasDe": "Buenos días"
+  },
+  "Elevaciones de piernas sentado con piernas abiertas": {
+   "archivo": "imagenes/ejercicios/ia/postura-del-sastre-apertura-lateral-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/postura-del-sastre-apertura-lateral-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini",
+   "aliasDe": "Postura del sastre, apertura lateral (Upavistha Konasana)"
+  },
+  "Equilibrio a un pie": {
+   "archivo": "imagenes/ejercicios/ia/yoga-arbol-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/yoga-arbol-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini",
+   "aliasDe": "Árbol (Vrksasana)"
   }
  }
 }

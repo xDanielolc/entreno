@@ -350,6 +350,15 @@ export const CATALOGO = [
   estiramiento('Estiramiento de glúteo en paloma (Eka Pada Rajakapotasana)', ['gluteo'], ['cuadriceps']),
   movilidad('Flexión y extensión de dedos del pie', ['tibial'], ['gemelo'], 'libre', { esfuerzo: 'repeticiones' }),
   movilidad('Isométrico de flexión plantar', ['gemelo'], ['tibial']),
+  // Fuerza en recorrido largo para el spagat y movilidad general (rutina «Spagat y movilidad»). El peso es opcional:
+  // se puede apuntar, pero no progresa solo ni pide 1RM.
+  movilidad('Mariposa con peso', ['aductores'], ['gluteo'], 'mancuernas o disco', { carga: 'peso', esfuerzo: 'repeticiones' }),
+  movilidad('Jefferson curl', ['isquios', 'lumbar'], ['gemelo'], 'mancuerna o disco', { carga: 'peso', esfuerzo: 'repeticiones' }),
+  movilidad('Jefferson curl con piernas abiertas', ['isquios', 'aductores'], ['lumbar'], 'mancuerna o disco', { carga: 'peso', esfuerzo: 'repeticiones' }),
+  movilidad('Buenos días con piernas abiertas', ['isquios', 'aductores'], ['gluteo', 'lumbar'], 'disco o mancuerna', { carga: 'peso', esfuerzo: 'repeticiones' }),
+  movilidad('Elevaciones de piernas sentado con piernas abiertas', ['cuadriceps', 'abductores'], ['abdomen'], 'suelo', { esfuerzo: 'repeticiones' }),
+  movilidad('Postura del jinete (horse stance)', ['cuadriceps', 'aductores'], ['gluteo']),
+  movilidad('Equilibrio a un pie', ['gemelo'], ['tibial', 'gluteo']),
   estiramiento('Estiramiento del empeine', ['tibial'], []),
   estiramiento('Estiramiento de los dedos del pie', ['tibial'], ['gemelo']),
   movilidad('Liberación con rodillo', [], [], 'rodillo'),

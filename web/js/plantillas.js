@@ -590,6 +590,55 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
     ],
   },
   {
+    // Encargo de la conversación de flexibilidad (23-12-2026). Ejercicios de dos vídeos de Pau Bañón; la zancada baja es
+    // añadida (ninguno estira los flexores de la cadera de la pierna de atrás). Series y reparto: decisión práctica.
+    id: 'spagat-y-movilidad',
+    tipo: 'flexibilidad',
+    version: 1,
+    nombre: 'Spagat y movilidad, 2 sesiones',
+    autor: 'Ejercicios de Pau Bañón (Coach, YouTube), resumidos con palabras propias',
+    resumen: 'Dos sesiones para casa que se turnan A, B, A: «Spagat» (unos 25 minutos: fuerza con las piernas abiertas y '
+      + 'estiramiento de psoas) dos veces por semana y «Movilidad general» (unos 20 minutos) una.',
+    porQue: 'Hacer fuerza en todo el recorrido gana tanto rango como estirar (Alizadeh 2023; Afonso 2021), y por eso el día del '
+      + 'spagat es casi todo fuerza con las piernas abiertas. Para estirar hacen falta unos 5 minutos por semana y músculo como '
+      + 'mínimo (Thomas 2018), y la ganancia se estanca hacia los 10 (Ingram 2025): con dos días A y uno B, el psoas suma 6,75 '
+      + 'minutos por lado. La zancada baja está añadida porque los demás ejercicios no estiran la cadera de la pierna de atrás. '
+      + 'Ningún estudio mide cuánto se tarda en conseguir el spagat: no hay plazos.',
+    comoSeHace: 'En casa. Turna A, B, A en días no seguidos; si una semana solo tienes dos días, haz A los dos. Intensidad 6-7 '
+      + 'sobre 10, nunca dolor. El peso es opcional: empieza sin él o con muy poco y apúntalo si lo usas; la app no lo sube sola. '
+      + 'Para y consúltalo si notas un pinchazo profundo en la ingle, un chasquido junto al hueso de la nalga o hormigueo. La '
+      + 'prueba del split es opcional: una vez al mes, con cada pierna, y apunta los centímetros de la ingle al suelo.',
+    dias: (() => {
+      const psoas = e('Estiramiento de psoas en zancada (Anjaneyasana)', porLado(veces(3, t(45))),
+        { nota: 'Rodilla de atrás en el suelo sobre un cojín; mete la cola, aprieta el glúteo y lleva la cadera un poco adelante' });
+      const spagat = { nombre: 'Spagat', ejercicios: [
+        e('Mariposa con peso', reps(3, 10), { nota: 'Espalda contra la pared y el peso sobre las rodillas. Abre y aguanta 5 s '
+          + 'apretando el glúteo, cierra con los aductores y descansa 2 s. Empieza sin peso o con poco' }),
+        e('Jefferson curl con piernas abiertas', reps(3, 10), { nota: 'Rodillas un poco dobladas: baja enrollando la espalda '
+          + 'vértebra a vértebra, 2 s abajo y sube igual. Al principio sin peso; si te molesta la zona lumbar, sáltatelo' }),
+        e('Buenos días con piernas abiertas', reps(3, 10), { nota: 'Espalda recta, culo atrás y mirada al frente; para en cuanto '
+          + 'la parte baja de la espalda empiece a redondearse. Primero sin peso; luego, unos 5 kg sujetos al pecho' }),
+        e('Elevaciones de piernas sentado con piernas abiertas', reps(3, 10), { nota: 'Rodillas bloqueadas y 2 s arriba. Con las '
+          + 'manos detrás es más fácil; delante, más difícil' }),
+        psoas,
+        e('Zancada hacia el split frontal (Hanumanasana)', porLado([t(30)]), { opcional: true, nota: 'Prueba, una vez al mes. '
+          + 'Zancada lo más baja que puedas con las manos en dos sillas o ladrillos; mide con cinta de la ingle al suelo' }),
+      ] };
+      const movilidad = { nombre: 'Movilidad general', ejercicios: [
+        e('Jefferson curl', reps(2, 10), { nota: 'Piernas juntas y rodillas bloqueadas; baja enrollando la espalda y sube igual. '
+          + 'Sin peso o con muy poco' }),
+        e('Postura del jinete (horse stance)', veces(3, t(30)), { nota: 'Pies paralelos y muy separados, muslos hacia el suelo '
+          + 'y tronco erguido' }),
+        e('Rotaciones de hombro con palo', reps(2, 10), { nota: 'Con una goma (o un palo): brazos estirados, pásala de delante '
+          + 'a atrás por encima de la cabeza y vuelve. Cuanto más juntas las manos, más difícil' }),
+        e('Equilibrio a un pie', porLado(veces(2, t(30))), { nota: 'Rodilla un poco adelante. Al empezar, en el suelo; luego, '
+          + 'sobre algo inestable (un cojín)' }),
+        psoas,
+      ] };
+      return [spagat, movilidad, { ...spagat, repite: 0 }];
+    })(),
+  },
+  {
     id: 'cardio-tres-dias',
     tipo: 'cardio',
     nombre: 'Cardio: tres días',
@@ -793,14 +842,24 @@ function diasDePlantilla(datos, plantilla, rutinaId) {
     porNombre.set(clave, nuevo);
     return nuevo;
   };
-  return plantilla.dias.map((dia) => ({ id: nuevoId('dia'), nombre: dia.nombre, ejercicios: dia.ejercicios.map((item) => {
-    const ej = ejercicioPara(item.nombre);
-    ej.series ??= [];
-    const propias = !ej.series.some((p) => !p.soloRutina);
-    const planes = item.series.map((forma) => ({ ...planDesde(ej, forma), soloRutina: propias ? null : rutinaId }));
-    ej.series.push(...planes);
-    return { ejercicioId: ej.id, opcional: Boolean(item.opcional), series: propias ? null : planes.map((p) => p.id), nota: item.nota ?? null };
-  }) }));
+  // Un día con `repite: i` es el día i otra vez (rotación A, B, A): mismos ejercicios y mismas series, así comparten
+  // el historial y «la última vez».
+  const hechos = [];
+  for (const dia of plantilla.dias) {
+    if (dia.repite != null && hechos[dia.repite]) {
+      hechos.push({ id: nuevoId('dia'), nombre: dia.nombre, ejercicios: structuredClone(hechos[dia.repite].ejercicios) });
+      continue;
+    }
+    hechos.push({ id: nuevoId('dia'), nombre: dia.nombre, ejercicios: dia.ejercicios.map((item) => {
+      const ej = ejercicioPara(item.nombre);
+      ej.series ??= [];
+      const propias = !ej.series.some((p) => !p.soloRutina);
+      const planes = item.series.map((forma) => ({ ...planDesde(ej, forma), soloRutina: propias ? null : rutinaId }));
+      ej.series.push(...planes);
+      return { ejercicioId: ej.id, opcional: Boolean(item.opcional), series: propias ? null : planes.map((p) => p.id), nota: item.nota ?? null };
+    }) });
+  }
+  return hechos;
 }
 
 // Las rutinas de estirar, movilidad y yoga se hacen en casa: la de casa si la tienes.
@@ -827,6 +886,7 @@ export function anadirPlantilla(datos, plantilla) {
   };
   rutina.dias = diasDePlantilla(datos, plantilla, rutina.id);
   reutilizarPlanes(datos, rutina);
+  copiarRepetidos(rutina, plantilla);
   datos.rutinas.push(rutina);
   return rutina.id;
 }
@@ -894,6 +954,15 @@ function reutilizarPlanes(datos, rutina) {
 // rutina de dos días junto a la de cuatro). La serie compartida sigue siendo
 // de su rutina de antes; esta solo la nombra. Si hay varias, la hecha más
 // recientemente. Cambia `datos`.
+// Tras cambiar series por las de antes, un día que repite otro (`repite: i`) vuelve a llevar las mismas que el día i.
+function copiarRepetidos(rutina, plantilla) {
+  (plantilla.dias ?? []).forEach((dia, k) => {
+    const origen = rutina.dias[dia.repite];
+    if (dia.repite == null || !origen || !rutina.dias[k]) return;
+    rutina.dias[k].ejercicios = structuredClone(origen.ejercicios);
+  });
+}
+
 function compartirPlanes(datos, rutina) {
   const ultimaVez = new Map();
   for (const s of datos.sesiones ?? []) {
@@ -947,6 +1016,7 @@ export function actualizarDesdePlantilla(datos, rutinaId) {
   // Primero las series ya hechas (la más reciente de cada regla); después, las demás de antes.
   compartirPlanes(datos, rutina);
   reutilizarPlanes(datos, rutina);
+  copiarRepetidos(rutina, plantilla);
   // Las series nuevas que no casan con ninguna de antes siguen el historial de la del mismo puesto.
   enlazarPorPuesto(datos, rutina);
   rutina.descripcion = `${plantilla.porQue}\n\n${plantilla.comoSeHace}`;

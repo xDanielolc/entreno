@@ -692,7 +692,9 @@ export function vistaSesion(contenedor, { id }) {
 
       referencia1RM(ej),
 
-      indice === 0 && enCurso && !sesion.tutorial && !esPrueba(ej, entrada, entrada.series.findIndex((x) => x.tipo !== 'calentamiento'), indice) && pista('sesion-datos', ['estiramiento', 'movilidad', 'yoga'].includes(tipoDeEjercicio(ej))
+      indice === 0 && enCurso && !sesion.tutorial && !esPrueba(ej, entrada, entrada.series.findIndex((x) => x.tipo !== 'calentamiento'), indice) && pista('sesion-datos', esEstirar(ej) && medidasDe(ej)[0] === 'repeticiones'
+        ? 'Apunta las repeticiones (y el peso, si usas) al acabar cada serie: el descanso arranca solo.'
+        : ['estiramiento', 'movilidad', 'yoga'].includes(tipoDeEjercicio(ej))
         ? 'Apunta cada estiramiento al acabarlo: los segundos que has aguantado y, si te apoyas con la mano, hasta dónde llegas. '
           + 'Al escribirlos arranca el descanso.'
         : ej.esfuerzo?.tipo === 'tiempo'
@@ -1918,7 +1920,8 @@ export function vistaSesion(contenedor, { id }) {
   // Cómo se mide se elige una vez, en el «?» de la línea «Mide…».
   function camposEstiramiento(ej, i, j, serie) {
     // Un calentamiento (la movilidad dinámica del principio) no lleva medida.
-    if (!esEstirar(ej) || serie.tipo === 'calentamiento') return null;
+    // Ni en la movilidad con peso (mariposa con peso, Jefferson curl…): ahí no hay ayudas ni técnica de estirar.
+    if (!esEstirar(ej) || serie.tipo === 'calentamiento' || ej.carga?.tipo === 'peso') return null;
     const actual = { ...ej.estiramiento, ...serie.estiramiento };
     const guardar = (clave, valor) => cambiarSesion((x) => {
       const y = x.ejercicios[i].series[j];

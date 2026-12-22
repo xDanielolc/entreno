@@ -2347,3 +2347,19 @@ el primero; `base` solo en el primero: dónde estaba antes). Varios movimientos 
 donde estaba, no queda nada. El cuadrante pinta una raya a la izquierda de ese día en esa fila (`td.cambio-orden`), con
 su texto en la etiqueta y en `title`; la leyenda añade «cambió de sitio» solo si hay alguna a la vista, y la ficha del
 hábito lista los cambios. Sin cambio de esquema.
+
+## 0.106.0 (23-12-2026): prehecha «Spagat y movilidad, 2 sesiones»
+
+Encargo de la conversación de flexibilidad (`Investigación flexibilidad/_taller/ENCARGO_app_spagat_y_movilidad.md`). Plantilla
+nueva `spagat-y-movilidad` (tipo flexibilidad, en casa); las otras de estirar no cambian. Ejercicios de dos vídeos de Pau
+Bañón, con la zancada baja (psoas) añadida. Días «Spagat», «Movilidad general» y «Spagat» otra vez (A dos veces por
+semana, B una): el tercer día lleva `repite: 0` y `diasDePlantilla` le pone los mismos ejercicios y las mismas series que
+el primero (comparten historial); `copiarRepetidos` lo rehace tras `compartirPlanes`/`reutilizarPlanes`, al añadir y al
+actualizar. Todo «Solo apuntar» (`reps()` y `t()`): nunca «sube el peso» ni 1RM.
+- Catálogo (movilidad): «Mariposa con peso», «Jefferson curl», «Jefferson curl con piernas abiertas» y «Buenos días con
+  piernas abiertas» (peso opcional, repeticiones), «Elevaciones de piernas sentado con piernas abiertas», «Postura del
+  jinete (horse stance)» y «Equilibrio a un pie». Las dislocaciones con goma son «Rotaciones de hombro con palo».
+- Dibujos provisionales por `aliasDe` (mariposa, Uttanasana, Prasarita, buenos días, sastre, árbol); el jinete sin dibujo.
+  Los propios, en `imagenes-ia/cola.md` («Rutina Spagat y movilidad»).
+- En la movilidad con peso, la serie no enseña «Ayuda» ni «Técnica» de estirar, y la pista dice «apunta las
+  repeticiones (y el peso, si usas)».
