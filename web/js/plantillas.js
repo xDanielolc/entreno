@@ -590,19 +590,22 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
     ],
   },
   {
-    // Encargo de la conversación de flexibilidad (23-12-2026). Ejercicios de dos vídeos de Pau Bañón; la zancada baja es
-    // añadida (ninguno estira los flexores de la cadera de la pierna de atrás). Series y reparto: decisión práctica.
+    // Encargo de la conversación de flexibilidad (23-12-2026). Ejercicios de dos vídeos de Pau Bañón; la zancada baja y
+    // los isquios con una pierna delante son añadidos, para el spagat frontal (la meta; el lateral, después). Series y
+    // reparto: decisión práctica.
     id: 'spagat-y-movilidad',
     tipo: 'flexibilidad',
-    version: 1,
+    version: 2,  // 2: primero psoas e isquios, por el spagat frontal; la mariposa, al final y con 2 series
     nombre: 'Spagat y movilidad, 2 sesiones',
     autor: 'Ejercicios de Pau Bañón (Coach, YouTube), resumidos con palabras propias',
-    resumen: 'Dos sesiones para casa que se turnan A, B, A: «Spagat» (unos 25 minutos: fuerza con las piernas abiertas y '
-      + 'estiramiento de psoas) dos veces por semana y «Movilidad general» (unos 20 minutos) una.',
+    resumen: 'Primero el spagat frontal; el lateral, después. Dos sesiones para casa que se turnan A, B, A: «Spagat» (de 25 '
+      + 'a 30 minutos: estirar psoas e isquios y fuerza con las piernas abiertas) dos veces por semana y «Movilidad general» '
+      + '(unos 20 minutos) una.',
     porQue: 'Hacer fuerza en todo el recorrido gana tanto rango como estirar (Alizadeh 2023; Afonso 2021), y por eso el día del '
-      + 'spagat es casi todo fuerza con las piernas abiertas. Para estirar hacen falta unos 5 minutos por semana y músculo como '
+      + 'spagat lleva cuatro ejercicios de fuerza con las piernas abiertas. Para estirar hacen falta unos 5 minutos por semana y músculo como '
       + 'mínimo (Thomas 2018), y la ganancia se estanca hacia los 10 (Ingram 2025): con dos días A y uno B, el psoas suma 6,75 '
-      + 'minutos por lado. La zancada baja está añadida porque los demás ejercicios no estiran la cadera de la pierna de atrás. '
+      + 'minutos por lado. El spagat frontal pide dos cosas que los demás ejercicios no trabajan: la cadera de la pierna de atrás (la zancada '
+      + 'baja) y los isquios con una sola pierna delante. Por eso van las primeras. '
       + 'Ningún estudio mide cuánto se tarda en conseguir el spagat: no hay plazos.',
     comoSeHace: 'En casa. Turna A, B, A en días no seguidos; si una semana solo tienes dos días, haz A los dos. Intensidad 6-7 '
       + 'sobre 10, nunca dolor. El peso es opcional: empieza sin él o con muy poco y apúntalo si lo usas; la app no lo sube sola. '
@@ -612,15 +615,17 @@ Elevación de piernas colgado: 2 × 5-8 con 2 en recámara (piernas estiradas; c
       const psoas = e('Estiramiento de psoas en zancada (Anjaneyasana)', porLado(veces(3, t(45))),
         { nota: 'Rodilla de atrás en el suelo sobre un cojín; mete la cola, aprieta el glúteo y lleva la cadera un poco adelante' });
       const spagat = { nombre: 'Spagat', ejercicios: [
-        e('Mariposa con peso', reps(3, 10), { nota: 'Espalda contra la pared y el peso sobre las rodillas. Abre y aguanta 5 s '
-          + 'apretando el glúteo, cierra con los aductores y descansa 2 s. Empieza sin peso o con poco' }),
-        e('Jefferson curl con piernas abiertas', reps(3, 10), { nota: 'Rodillas un poco dobladas: baja enrollando la espalda '
-          + 'vértebra a vértebra, 2 s abajo y sube igual. Al principio sin peso; si te molesta la zona lumbar, sáltatelo' }),
+        psoas,
+        e('Estiramiento de isquios (Janu Sirsasana)', porLado(veces(2, t(45))), { nota: 'Una pierna delante. Espalda recta: '
+          + 'lleva el pecho hacia la rodilla sin redondearla' }),
         e('Buenos días con piernas abiertas', reps(3, 10), { nota: 'Espalda recta, culo atrás y mirada al frente; para en cuanto '
           + 'la parte baja de la espalda empiece a redondearse. Primero sin peso; luego, unos 5 kg sujetos al pecho' }),
+        e('Jefferson curl con piernas abiertas', reps(3, 10), { nota: 'Rodillas un poco dobladas: baja enrollando la espalda '
+          + 'vértebra a vértebra, 2 s abajo y sube igual. Al principio sin peso; si te molesta la zona lumbar, sáltatelo' }),
         e('Elevaciones de piernas sentado con piernas abiertas', reps(3, 10), { nota: 'Rodillas bloqueadas y 2 s arriba. Con las '
           + 'manos detrás es más fácil; delante, más difícil' }),
-        psoas,
+        e('Mariposa con peso', reps(2, 10), { nota: 'Espalda contra la pared y el peso sobre las rodillas. Abre y aguanta 5 s '
+          + 'apretando el glúteo, cierra con los aductores y descansa 2 s. Empieza sin peso o con poco (el vídeo usa de 5 a 20 kg)' }),
         e('Zancada hacia el split frontal (Hanumanasana)', porLado([t(30)]), { opcional: true, nota: 'Prueba, una vez al mes. '
           + 'Zancada lo más baja que puedas con las manos en dos sillas o ladrillos; mide con cinta de la ingle al suelo' }),
       ] };

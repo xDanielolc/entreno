@@ -2363,3 +2363,6 @@ actualizar. Todo «Solo apuntar» (`reps()` y `t()`): nunca «sube el peso» ni 
   Los propios, en `imagenes-ia/cola.md` («Rutina Spagat y movilidad»).
 - En la movilidad con peso, la serie no enseña «Ayuda» ni «Técnica» de estirar, y la pista dice «apunta las
   repeticiones (y el peso, si usas)».
+- 0.106.1 (23-12-2026): el encargo cambió: la meta es el spagat frontal primero (el lateral, después). «Spagat y movilidad, 2 sesiones»
+  versión 2: el día A empieza por psoas (3 × 45 s por lado) e isquios con una pierna delante (Janu Sirsasana, 2 × 45 s por lado),
+  sigue con buenos días, Jefferson curl y elevaciones, y la mariposa con peso va al final con 2 × 10. El día B no cambia.
