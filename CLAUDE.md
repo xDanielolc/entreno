@@ -2366,3 +2366,12 @@ actualizar. Todo «Solo apuntar» (`reps()` y `t()`): nunca «sube el peso» ni 
 - 0.106.1 (23-12-2026): el encargo cambió: la meta es el spagat frontal primero (el lateral, después). «Spagat y movilidad, 2 sesiones»
   versión 2: el día A empieza por psoas (3 × 45 s por lado) e isquios con una pierna delante (Janu Sirsasana, 2 × 45 s por lado),
   sigue con buenos días, Jefferson curl y elevaciones, y la mariposa con peso va al final con 2 × 10. El día B no cambia.
+
+## 0.107.0 (25-12-2026): cada día cuenta con la hora de levantarse de entonces
+
+Hecho por la conversación de hábitos. Al pasar `perfil.levantarseObjetivo` de 10:00 a 11:00 (conversación del sueño,
+25-12), `autoDe` recalculaba todos los días pasados con las 11:00 y «Levantarme» pasaba de 12 a 24 de 32. Ahora cada
+hábito `auto: 'levantarse'` guarda `objetivosAntes: [{ hasta, hora }]` y `objetivoLevantarse(datos, habito, fecha)`
+da la hora vigente ese día (si no hay, la del perfil). Cambiar la hora en Ajustes pasa por `cambiarObjetivoLevantarse`,
+que apunta la anterior. **Si cambias la hora por código, usa esa función**, no escribas el perfil a mano. Sin cambio
+de esquema. `plan-sueno.js` y `diario.js` siguen leyendo la hora actual (no son de hábitos).

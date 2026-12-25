@@ -21,6 +21,7 @@ import { botonImportar } from './importar.js';
 import { MODOS_ENTRENO } from './sesion.js';
 import { TEMAS, aplicarTema } from './cuestionario.js';
 import { PESTANAS_OPCIONALES } from '../esquema.js';
+import { cambiarObjetivoLevantarse, diaDeHabitos } from '../habitos.js';
 
 // Aviso de la mañana para hacer el test de atención del Diario. Una web no se
 // despierta sola con el navegador cerrado, así que el texto no promete más de
@@ -497,7 +498,7 @@ function camposSueno(d) {
         + 'adelantaron unas 2 h la fase de 22 personas en 3 semanas, sin que perdieran sueño (Facer-Childs 2019).',
         `Nunca se propone una hora que deje menos de ${SUENO_MINIMO_H} h de sueño real (Watson 2015).`,
       ])),
-    campoHora('Hora de levantarse objetivo', d.perfil.levantarseObjetivo, (v) => estado.cambiar((x) => { x.perfil.levantarseObjetivo = v; })),
+    campoHora('Hora de levantarse objetivo', d.perfil.levantarseObjetivo, (v) => estado.cambiar((x) => { cambiarObjetivoLevantarse(x, v, diaDeHabitos()); })),
     h('label', { class: 'campo' },
       h('span', { class: 'etiqueta-campo' }, 'Fecha de inicio del plan'),
       h('input', { type: 'date', value: d.perfil.inicioPlanSueno ?? '',

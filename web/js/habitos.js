@@ -81,11 +81,29 @@ const enMinutos = (hhmm) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm ?? '');
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
+// La hora objetivo de cada día (0.107.0, 25-12-2026): al cambiar la hora (de 10:00 a 11:00 ese día), lo de antes tiene
+// que seguir contando con la hora de entonces; si no, el porcentaje de los días pasados cambia solo. Cada hábito
+// `auto: 'levantarse'` guarda `objetivosAntes: [{ hasta, hora }]` (`hasta` = primer día con la hora nueva).
+export function objetivoLevantarse(datos, habito, fecha) {
+  const vieja = (habito?.objetivosAntes ?? []).filter((o) => fecha < o.hasta).sort((a, b) => a.hasta.localeCompare(b.hasta))[0];
+  return vieja?.hora ?? datos.perfil?.levantarseObjetivo;
+}
+export function cambiarObjetivoLevantarse(datos, nueva, hoy) {
+  const vieja = datos.perfil?.levantarseObjetivo;
+  if (vieja && vieja !== nueva) {
+    for (const x of (datos.habitos ?? []).filter((z) => z.auto === 'levantarse')) {
+      // Si la cambias dos veces el mismo día, lo de antes sigue con la de antes de empezar a cambiarla.
+      if (!(x.objetivosAntes ?? []).some((o) => o.hasta === hoy)) x.objetivosAntes = [...(x.objetivosAntes ?? []), { hasta: hoy, hora: vieja }];
+    }
+  }
+  datos.perfil.levantarseObjetivo = nueva;
+}
+
 // 'si', 'no' o null (sin dato) según los datos de la app.
 export function autoDe(datos, habito, fecha) {
   if (habito?.auto === 'levantarse') {
     const lev = enMinutos(entradaDe(datos, fecha)?.levantado);
-    const objetivo = enMinutos(datos.perfil?.levantarseObjetivo);
+    const objetivo = enMinutos(objetivoLevantarse(datos, habito, fecha));
     if (lev == null || objetivo == null) return null;
     // Tu hora es un tope (Dan, 12-12-2026): levantarte antes también cuenta; después, hasta 30 min de margen.
     return lev <= objetivo + MARGEN_LEVANTARSE_MIN ? 'si' : 'no';
