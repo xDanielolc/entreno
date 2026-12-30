@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # Cada subida publica la app entera: la nueva sustituye a la que siga en cola (el 30-12-2026 una se quedó atascada).
+  cancel-in-progress: true
 
 jobs:
   preparar:
