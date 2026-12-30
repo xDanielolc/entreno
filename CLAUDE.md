@@ -2375,3 +2375,7 @@ hábito `auto: 'levantarse'` guarda `objetivosAntes: [{ hasta, hora }]` y `objet
 da la hora vigente ese día (si no hay, la del perfil). Cambiar la hora en Ajustes pasa por `cambiarObjetivoLevantarse`,
 que apunta la anterior. **Si cambias la hora por código, usa esa función**, no escribas el perfil a mano. Sin cambio
 de esquema. `plan-sueno.js` y `diario.js` siguen leyendo la hora actual (no son de hábitos).
+- 0.107.1 (30-12-2026): dibujos propios (Gemini) de los siete ejercicios de «Spagat y movilidad»; ya ninguno va por alias. Anclas en
+  peticiones.json. Lo que funcionó: conversación nueva solo con texto para las dos posturas y, en esa misma conversación, «Haz un dibujo
+  nuevo a partir de este, idéntico en todo… cambiando SOLO las cabezas… SIN OREJAS» (esta vez no cambió nada más). Gemini descarga ahora
+  en `.jpeg` (`mover.sh` ya lo recoge) desde «⋯ → Descargar» encima de la imagen. Almacén `entreno-imagenes-64`.

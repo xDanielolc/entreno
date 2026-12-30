@@ -2116,5 +2116,64 @@
   "ejercicio": "Sujeción de barra en rack",
   "vista": "de pie en un rack, visto de frente",
   "postura": "barra cargada sujeta a la altura de los muslos"
+ },
+ {
+  "slug": "mariposa-con-peso",
+  "ejercicio": "Mariposa con peso",
+  "vista": "sentado en el suelo, visto de frente",
+  "inicio": "plantas de los pies juntas, un disco sobre cada rodilla sujeto con la mano, rodillas a media altura",
+  "final": "lo mismo con las rodillas abiertas del todo, casi en el suelo",
+  "ancla": "cabeza",
+  "usar": "ia"
+ },
+ {
+  "slug": "jefferson-curl",
+  "ejercicio": "Jefferson curl",
+  "vista": "de pie, tres cuartos de perfil",
+  "inicio": "erguido, piernas juntas y rectas, una mancuerna sujeta con las dos manos por delante",
+  "final": "mismas piernas, la espalda enrollada vértebra a vértebra, cabeza colgando y la mancuerna cerca del suelo",
+  "ancla": "pies",
+  "usar": "ia"
+ },
+ {
+  "slug": "jefferson-curl-con-piernas-abiertas",
+  "ejercicio": "Jefferson curl con piernas abiertas",
+  "vista": "de pie, tres cuartos de frente",
+  "inicio": "erguido, piernas muy abiertas y rodillas algo dobladas, una mancuerna sujeta con las dos manos por delante",
+  "final": "mismas piernas, la espalda enrollada, cabeza colgando y la mancuerna casi en el suelo entre los pies",
+  "ancla": "atras",
+  "usar": "ia"
+ },
+ {
+  "slug": "buenos-dias-con-piernas-abiertas",
+  "ejercicio": "Buenos días con piernas abiertas",
+  "vista": "de pie, tres cuartos de frente",
+  "inicio": "erguido, piernas rectas y muy abiertas, un disco abrazado contra el pecho",
+  "final": "mismas piernas, cadera atrás y tronco inclinado con la espalda recta, el disco contra el pecho",
+  "ancla": "pies",
+  "usar": "ia"
+ },
+ {
+  "slug": "elevaciones-de-piernas-sentado-con-piernas-abiertas",
+  "ejercicio": "Elevaciones de piernas sentado con piernas abiertas",
+  "vista": "sentado en el suelo, tres cuartos de frente",
+  "inicio": "piernas estiradas y abiertas en V apoyadas en el suelo, manos detrás de la cadera",
+  "final": "lo mismo con las dos piernas estiradas levantadas del suelo; tronco y manos quietos",
+  "ancla": "encajar",
+  "usar": "ia"
+ },
+ {
+  "slug": "postura-del-jinete",
+  "ejercicio": "Postura del jinete (horse stance)",
+  "vista": "de pie, de frente",
+  "postura": "pies muy separados, rodillas dobladas a 90 grados, muslos casi horizontales, tronco erguido y manos juntas delante del pecho",
+  "usar": "ia"
+ },
+ {
+  "slug": "equilibrio-a-un-pie",
+  "ejercicio": "Equilibrio a un pie",
+  "vista": "de pie, tres cuartos de frente",
+  "postura": "sobre un pie, la otra rodilla levantada por delante, brazos abiertos a los lados",
+  "usar": "ia"
  }
 ]

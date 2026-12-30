@@ -369,11 +369,11 @@ Queda para la IA:
 
 ## Rutina «Spagat y movilidad» (23-12-2026)
 
-Dibujos propios que faltan (ahora llevan, de forma provisional, el de la postura más parecida por `aliasDe`):
-- [ ] Mariposa con peso: sentado con la espalda contra la pared, plantas juntas y un disco o mancuerna sobre cada rodilla; rodillas abajo y arriba (lleva el de la mariposa).
-- [ ] Jefferson curl: de pie con las piernas juntas, rodillas bloqueadas y una mancuerna colgando; de recto a enrollado vértebra a vértebra (lleva Uttanasana).
-- [ ] Jefferson curl con piernas abiertas: igual con las piernas muy abiertas y las rodillas algo dobladas (lleva Prasarita).
-- [ ] Buenos días con piernas abiertas: piernas muy abiertas, disco al pecho, de recto a inclinado con la espalda recta (lleva el buenos días con barra).
-- [ ] Elevaciones de piernas sentado con piernas abiertas: sentado con las piernas abiertas y estiradas, manos detrás; una pierna sube del suelo (lleva el sastre).
-- [ ] Postura del jinete (horse stance): sin dibujo. Pies paralelos muy separados, muslos casi horizontales, tronco erguido; quieto.
-- [ ] Equilibrio a un pie: de pie sobre un pie, la otra rodilla adelante; quieto (lleva el árbol).
+Hechos el 30-12-2026 con Gemini (0.107.1), a la espera de su revisión. Antes llevaban, por `aliasDe`, el de la postura más parecida:
+- [x] Mariposa con peso: sentado con la espalda contra la pared, plantas juntas y un disco o mancuerna sobre cada rodilla; rodillas abajo y arriba (lleva el de la mariposa).
+- [x] Jefferson curl: de pie con las piernas juntas, rodillas bloqueadas y una mancuerna colgando; de recto a enrollado vértebra a vértebra (lleva Uttanasana).
+- [x] Jefferson curl con piernas abiertas: igual con las piernas muy abiertas y las rodillas algo dobladas (lleva Prasarita).
+- [x] Buenos días con piernas abiertas: piernas muy abiertas, disco al pecho, de recto a inclinado con la espalda recta (lleva el buenos días con barra).
+- [x] Elevaciones de piernas sentado con piernas abiertas: sentado con las piernas abiertas y estiradas, manos detrás; una pierna sube del suelo (lleva el sastre).
+- [x] Postura del jinete (horse stance): sin dibujo. Pies paralelos muy separados, muslos casi horizontales, tronco erguido; quieto.
+- [x] Equilibrio a un pie: de pie sobre un pie, la otra rodilla adelante; quieto (lleva el árbol).

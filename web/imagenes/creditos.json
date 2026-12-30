@@ -2641,54 +2641,53 @@
    "aliasDe": "Remo en polea a la cintura"
   },
   "Mariposa con peso": {
-   "archivo": "imagenes/ejercicios/ia/estiramiento-de-aductores-en-mariposa-quieta.webp",
-   "estatica": "imagenes/ejercicios/ia/estiramiento-de-aductores-en-mariposa-quieta.webp",
-   "animada": false,
+   "archivo": "imagenes/ejercicios/ia/mariposa-con-peso.webp",
+   "estatica": "imagenes/ejercicios/ia/mariposa-con-peso-quieta.webp",
+   "animada": true,
    "fuente": "ia",
-   "autor": "Gemini",
-   "aliasDe": "Estiramiento de aductores en mariposa (Baddha Konasana)"
+   "autor": "Gemini"
   },
   "Jefferson curl": {
-   "archivo": "imagenes/ejercicios/ia/yoga-flexion-de-tronco-de-pie-quieta.webp",
-   "estatica": "imagenes/ejercicios/ia/yoga-flexion-de-tronco-de-pie-quieta.webp",
-   "animada": false,
+   "archivo": "imagenes/ejercicios/ia/jefferson-curl.webp",
+   "estatica": "imagenes/ejercicios/ia/jefferson-curl-quieta.webp",
+   "animada": true,
    "fuente": "ia",
-   "autor": "Gemini",
-   "aliasDe": "Flexión de tronco de pie (Uttanasana)"
+   "autor": "Gemini"
   },
   "Jefferson curl con piernas abiertas": {
-   "archivo": "imagenes/ejercicios/ia/yoga-flexion-amplia-quieta.webp",
-   "estatica": "imagenes/ejercicios/ia/yoga-flexion-amplia-quieta.webp",
-   "animada": false,
+   "archivo": "imagenes/ejercicios/ia/jefferson-curl-con-piernas-abiertas.webp",
+   "estatica": "imagenes/ejercicios/ia/jefferson-curl-con-piernas-abiertas-quieta.webp",
+   "animada": true,
    "fuente": "ia",
-   "autor": "Gemini",
-   "aliasDe": "Flexión de tronco en postura amplia (Prasarita Padottanasana)"
+   "autor": "Gemini"
   },
   "Buenos días con piernas abiertas": {
-   "archivo": "imagenes/ejercicios/ia/buenos-dias-completo.webp",
-   "autor": "Everkinetic",
-   "fuente": "everkinetic",
-   "nombreEnFuente": "barbell-good-mornings",
-   "estatica": "imagenes/ejercicios/ia/buenos-dias-completo-quieta.webp",
+   "archivo": "imagenes/ejercicios/ia/buenos-dias-con-piernas-abiertas.webp",
+   "estatica": "imagenes/ejercicios/ia/buenos-dias-con-piernas-abiertas-quieta.webp",
    "animada": true,
-   "completadoCon": "Gemini",
-   "aliasDe": "Buenos días"
+   "fuente": "ia",
+   "autor": "Gemini"
   },
   "Elevaciones de piernas sentado con piernas abiertas": {
-   "archivo": "imagenes/ejercicios/ia/postura-del-sastre-apertura-lateral-quieta.webp",
-   "estatica": "imagenes/ejercicios/ia/postura-del-sastre-apertura-lateral-quieta.webp",
-   "animada": false,
+   "archivo": "imagenes/ejercicios/ia/elevaciones-de-piernas-sentado-con-piernas-abiertas.webp",
+   "estatica": "imagenes/ejercicios/ia/elevaciones-de-piernas-sentado-con-piernas-abiertas-quieta.webp",
+   "animada": true,
    "fuente": "ia",
-   "autor": "Gemini",
-   "aliasDe": "Postura del sastre, apertura lateral (Upavistha Konasana)"
+   "autor": "Gemini"
   },
   "Equilibrio a un pie": {
-   "archivo": "imagenes/ejercicios/ia/yoga-arbol-quieta.webp",
-   "estatica": "imagenes/ejercicios/ia/yoga-arbol-quieta.webp",
+   "archivo": "imagenes/ejercicios/ia/equilibrio-a-un-pie-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/equilibrio-a-un-pie-quieta.webp",
    "animada": false,
    "fuente": "ia",
-   "autor": "Gemini",
-   "aliasDe": "Árbol (Vrksasana)"
+   "autor": "Gemini"
+  },
+  "Postura del jinete (horse stance)": {
+   "archivo": "imagenes/ejercicios/ia/postura-del-jinete-quieta.webp",
+   "estatica": "imagenes/ejercicios/ia/postura-del-jinete-quieta.webp",
+   "animada": false,
+   "fuente": "ia",
+   "autor": "Gemini"
   }
  }
 }
